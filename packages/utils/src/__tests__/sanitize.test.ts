@@ -162,6 +162,34 @@ describe('sanitizeHtml', () => {
       expect(sanitizeHtml('<a href href="javascript:alert(1)">x</a>')).toBe('<a>x</a>');
     });
 
+    it('leaves named references without ";" in query strings as written', () => {
+      expect(sanitizeHtml('<a href="https://x.io/?view=1&tab=roles">x</a>')).toBe(
+        '<a href="https://x.io/?view=1&amp;tab=roles">x</a>'
+      );
+      expect(
+        render('<a href="/q?a=1&lt=2&gt=3">x</a>').querySelector('a')?.getAttribute('href')
+      ).toBe('/q?a=1&lt=2&gt=3');
+    });
+
+    it('still decodes terminated named and unterminated numeric references', () => {
+      expect(sanitizeHtml('<a href="/q?a=1&amp;b=2" title="a&lt;b">x</a>')).toBe(
+        '<a href="/q?a=1&amp;b=2" title="a&lt;b">x</a>'
+      );
+      expect(sanitizeHtml('<a href="jav&#97script:alert(1)">x</a>')).toBe('<a>x</a>');
+    });
+
+    it('keeps "=" inside an unquoted value', () => {
+      expect(sanitizeHtml('<a href=https://x.io/?a=b&c=d>x</a>')).toBe(
+        '<a href="https://x.io/?a=b&amp;c=d">x</a>'
+      );
+    });
+
+    it('matches the JSDoc example', () => {
+      expect(
+        sanitizeHtml('<strong>Note:</strong> <a href="javascript:alert(1)" onclick="x()">docs</a>')
+      ).toBe('<strong>Note:</strong> <a>docs</a>');
+    });
+
     it('escapes quotes and ampersands inside kept attribute values', () => {
       const container = render('<a title=\'say "hi" & bye\' href="/x">x</a>');
       const anchor = container.querySelector('a');
@@ -191,6 +219,12 @@ describe('sanitizeHtml', () => {
 
     it('handles a long attribute name without "="', () => {
       expect(sanitizeHtml(`<a ${'!'.repeat(n)}>x</a>`)).toBe('<a>x</a>');
+    });
+
+    it('handles a long unquoted value full of "="', () => {
+      expect(sanitizeHtml(`<a title=${'a='.repeat(n / 2)}>x</a>`)).toBe(
+        `<a title="${'a='.repeat(n / 2)}">x</a>`
+      );
     });
 
     it('handles many unclosed tags', () => {

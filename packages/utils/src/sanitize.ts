@@ -16,7 +16,7 @@ const RAW_TEXT_END_TAGS: Record<string, RegExp> = {
 
 const TAG_PATTERN = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b([^<>]*)>/g;
 
-const ATTRIBUTE_PATTERN = /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+const ATTRIBUTE_PATTERN = /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>`]+)))?/g;
 
 const NAMED_ENTITIES: Record<string, string> = {
   amp: '&',
@@ -41,10 +41,14 @@ function escapeAttribute(value: string): string {
     .replace(/>/g, '&gt;');
 }
 
-/** Decodes the character references a browser would resolve in an attribute value. */
+/**
+ * Decodes the character references a browser would resolve in an attribute value.
+ * Named references need their `;`, so query strings such as `?a=1&tab=2` or
+ * `&lt=2` stay as written.
+ */
 function decodeEntities(value: string): string {
   return value.replace(
-    /&(?:#(\d+)|#x([0-9a-f]+)|([a-z]+));?/gi,
+    /&(?:#(\d+);?|#x([0-9a-f]+);?|([a-z]+);)/gi,
     (match, dec?: string, hex?: string, name?: string) => {
       if (dec || hex) {
         const codePoint = dec ? parseInt(dec, 10) : parseInt(hex as string, 16);
@@ -104,11 +108,21 @@ function sanitizeAnchorAttributes(rawAttributes: string): string {
  *   when hidden with entities or whitespace.
  * - Escapes `<` and `>` in text, so stray brackets and comments render as text.
  *   A `<` or `>` inside a quoted attribute value ends the tag early; the
- *   remainder is then escaped text.
+ *   remainder is then escaped text. HTML comments and doctypes are not tags,
+ *   so they also render as escaped text.
  *
  * This utility is intentionally small and dependency-free. If we decide to
  * allow richer HTML, we can swap this implementation with a vetted library
  * (e.g., DOMPurify) behind the same function signature.
+ *
+ * @param html - Untrusted HTML, such as an adapter-provided note.
+ * @returns Markup that is safe to pass to `dangerouslySetInnerHTML`, or an
+ *   empty string for empty input.
+ * @example
+ * ```ts
+ * sanitizeHtml('<strong>Note:</strong> <a href="javascript:alert(1)" onclick="x()">docs</a>');
+ * // => '<strong>Note:</strong> <a>docs</a>'
+ * ```
  */
 export function sanitizeHtml(html: string): string {
   if (!html) return '';
