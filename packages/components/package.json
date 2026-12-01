@@ -127,7 +127,7 @@
     "@types/react": "^19.2.8",
     "@types/react-dom": "^19.1.7",
     "@vitejs/plugin-react": "^4.7.0",
-    "@vitest/browser-playwright": "4.1.11",
+    "@vitest/browser-playwright": "4.1.12",
     "axe-core": "^4.13.0",
     "ethers": "^6.17.0",
     "jsdom": "^26.1.0",
@@ -136,8 +136,8 @@
     "react-dom": "^19.2.7",
     "tailwindcss": "^4.1.11",
     "typescript": "^5.8.3",
-    "vite": "7.3.5",
-    "vitest": "^4.1.11"
+    "vite": "7.3.8",
+    "vitest": "^4.1.12"
   },
   "peerDependencies": {
     "@pierre/trees": "1.0.0-beta.6",

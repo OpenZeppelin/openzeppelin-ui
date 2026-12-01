@@ -53,6 +53,14 @@ overrides:
   'esbuild@>=0.27.3 <0.28.1': ^0.28.1
   '@babel/core@<7.29.6': ^7.29.6
   'prismjs@<1.30.0': ^1.30.0
+  # @stellar/stellar-sdk@14 (pinned by @openzeppelin/adapter-stellar) declares toml ^3.0.0;
+  # no 3.x/4.x release is patched. 5.x keeps the same `parse(input)` API the SDK calls.
+  'toml@<5.0.1': ^5.0.1
+  # @solana/web3.js@1 (via @hot-wallet/sdk in the Stellar wallets kit) declares jayson ^4.3.0,
+  # which pulls the vulnerable stream-json@1. stream-json 3.x renamed its modules, so jayson 4
+  # cannot use it. jayson 5 drops stream-json; its browser client, the only part web3.js
+  # imports, is unchanged apart from the default request-id generator.
+  'jayson@<5.1.0': ^5.1.0
 supportedArchitectures:
   os:
     - current
