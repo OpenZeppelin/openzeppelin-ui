@@ -8,26 +8,29 @@ const ALLOWED_TARGETS = new Set(['_blank', '_self', '_parent', '_top']);
 // are consumed whole), so matching stays linear on hostile input such as
 // `<a<a<a…` or `<a !!!!…` without a closing `>`.
 
+// Lookups keyed by input text use Map/Set, never plain objects, so names such
+// as `constructor` cannot reach Object.prototype.
+
 /** End tags of the elements dropped together with their content. */
-const RAW_TEXT_END_TAGS: Record<string, RegExp> = {
-  script: /<\/script\b[^<>]*>/gi,
-  style: /<\/style\b[^<>]*>/gi,
-};
+const RAW_TEXT_END_TAGS = new Map<string, RegExp>([
+  ['script', /<\/script\b[^<>]*>/gi],
+  ['style', /<\/style\b[^<>]*>/gi],
+]);
 
 const TAG_PATTERN = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b([^<>]*)>/g;
 
 const ATTRIBUTE_PATTERN = /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>`]+)))?/g;
 
-const NAMED_ENTITIES: Record<string, string> = {
-  amp: '&',
-  lt: '<',
-  gt: '>',
-  quot: '"',
-  apos: "'",
-  colon: ':',
-  tab: '\t',
-  newline: '\n',
-};
+const NAMED_ENTITIES = new Map<string, string>([
+  ['amp', '&'],
+  ['lt', '<'],
+  ['gt', '>'],
+  ['quot', '"'],
+  ['apos', "'"],
+  ['colon', ':'],
+  ['tab', '\t'],
+  ['newline', '\n'],
+]);
 
 function escapeText(text: string): string {
   return text.replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -54,7 +57,7 @@ function decodeEntities(value: string): string {
         const codePoint = dec ? parseInt(dec, 10) : parseInt(hex as string, 16);
         return codePoint > 0 && codePoint <= 0x10ffff ? String.fromCodePoint(codePoint) : '';
       }
-      return NAMED_ENTITIES[(name as string).toLowerCase()] ?? match;
+      return NAMED_ENTITIES.get((name as string).toLowerCase()) ?? match;
     }
   );
 }
@@ -140,7 +143,7 @@ export function sanitizeHtml(html: string): string {
     const name = rawName.toLowerCase();
     const isClosing = closingSlash === '/';
 
-    const rawTextEnd = RAW_TEXT_END_TAGS[name];
+    const rawTextEnd = RAW_TEXT_END_TAGS.get(name);
     if (rawTextEnd && !isClosing) {
       rawTextEnd.lastIndex = cursor;
       const end = rawTextEnd.exec(html);

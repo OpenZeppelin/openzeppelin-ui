@@ -252,4 +252,39 @@ describe('sanitizeHtml', () => {
       expectInert(html);
     });
   });
+
+  // Tag and entity names are looked up in tables; names inherited from
+  // Object.prototype must not match.
+  describe('Object.prototype names', () => {
+    const prototypeNames = [
+      'constructor',
+      'CONSTRUCTOR',
+      'toString',
+      'valueOf',
+      'hasOwnProperty',
+      'isPrototypeOf',
+      'propertyIsEnumerable',
+      'toLocaleString',
+    ];
+
+    it.each(prototypeNames)('drops a <%s> tag and keeps its text', (name) => {
+      expect(sanitizeHtml(`<${name}>note</${name}>`)).toBe('note');
+      expect(sanitizeHtml(`a</${name}>b`)).toBe('ab');
+    });
+
+    it('escapes a <__proto__> tag as text', () => {
+      expect(sanitizeHtml('<__proto__>note</__proto__>')).toBe(
+        '&lt;__proto__&gt;note&lt;/__proto__&gt;'
+      );
+    });
+
+    it.each([...prototypeNames, '__proto__'])(
+      'leaves an &%s; reference in attribute values as written',
+      (name) => {
+        expect(sanitizeHtml(`<a title="x&${name};y" href="/p?&${name};">x</a>`)).toBe(
+          `<a title="x&amp;${name};y" href="/p?&amp;${name};">x</a>`
+        );
+      }
+    );
+  });
 });
