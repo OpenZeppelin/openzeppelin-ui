@@ -16,13 +16,13 @@ permissions:
 jobs:
   CLAAssistant:
     runs-on: ubuntu-latest
+    # Signatures are written to the remote cla-sigs repo with CLA_SIGS_ACCESS_PAT, so
+    # GITHUB_TOKEN only needs to comment, lock and label the PR and re-run the CLA check.
     permissions:
-      actions: write
-      contents: write
+      actions: write # re-run the previous CLA workflow run after "recheck" / signing
+      contents: read
       pull-requests: write
-      statuses: write
-      checks: write
-      issues: write
+      issues: write # PR comments, lock after merge, cla:* labels
     steps:
       - name: Harden the runner (Audit all outbound calls)
         uses: step-security/harden-runner@e14015d583714f6e62063499dc959a02595150a1  # v2.21.1
