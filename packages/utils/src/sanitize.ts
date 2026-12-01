@@ -1,10 +1,104 @@
+const ALLOWED_TAGS = new Set(['a', 'b', 'strong', 'i', 'em', 'code', 'br', 'ul', 'ol', 'li', 'p']);
+
+const ALLOWED_URL_SCHEMES = new Set(['http', 'https', 'mailto']);
+
+const ALLOWED_TARGETS = new Set(['_blank', '_self', '_parent', '_top']);
+
+/** End tags of the elements dropped together with their content. */
+const RAW_TEXT_END_TAGS: Record<string, RegExp> = {
+  script: /<\/script\b[^>]*>/gi,
+  style: /<\/style\b[^>]*>/gi,
+};
+
+const TAG_PATTERN = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b([^>]*)>/g;
+
+const ATTRIBUTE_PATTERN = /([^\s"'<>/=]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g;
+
+const NAMED_ENTITIES: Record<string, string> = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  colon: ':',
+  tab: '\t',
+  newline: '\n',
+};
+
+function escapeText(text: string): string {
+  return text.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function escapeAttribute(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+/** Decodes the character references a browser would resolve in an attribute value. */
+function decodeEntities(value: string): string {
+  return value.replace(
+    /&(?:#(\d+)|#x([0-9a-f]+)|([a-z]+));?/gi,
+    (match, dec?: string, hex?: string, name?: string) => {
+      if (dec || hex) {
+        const codePoint = dec ? parseInt(dec, 10) : parseInt(hex as string, 16);
+        return codePoint > 0 && codePoint <= 0x10ffff ? String.fromCodePoint(codePoint) : '';
+      }
+      return NAMED_ENTITIES[(name as string).toLowerCase()] ?? match;
+    }
+  );
+}
+
+function isSafeUrl(url: string): boolean {
+  // Browsers ignore ASCII whitespace and control characters inside a scheme.
+  const compact = url.replace(/[\u0000- \u007f]/g, '');
+  const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(compact);
+  return !scheme || ALLOWED_URL_SCHEMES.has(scheme[1].toLowerCase());
+}
+
+function sanitizeAnchorAttributes(rawAttributes: string): string {
+  const kept: string[] = [];
+  const seen = new Set<string>();
+
+  for (const match of rawAttributes.matchAll(ATTRIBUTE_PATTERN)) {
+    const name = match[1].toLowerCase();
+    if (seen.has(name)) continue; // browsers use the first occurrence
+    seen.add(name);
+
+    const value = decodeEntities(match[2] ?? match[3] ?? match[4] ?? '');
+
+    if (name === 'href' && !isSafeUrl(value)) continue;
+    if (name === 'target' && !ALLOWED_TARGETS.has(value.toLowerCase())) continue;
+    if (name !== 'href' && name !== 'title' && name !== 'target' && name !== 'rel') continue;
+
+    kept.push(` ${name}="${escapeAttribute(value)}"`);
+  }
+
+  return kept.join('');
+}
+
 /**
  * Minimal HTML sanitizer for client-side rendering of adapter-provided notes.
  *
- * - Strips <script>/<style> blocks and closing tags
- * - Removes inline event handlers (on*)
- * - Neutralizes javascript: URLs in href/src
- * - Whitelists a small set of tags: a,b,strong,i,em,code,br,ul,ol,li,p
+ * The output is rebuilt from an allowlist rather than produced by deleting
+ * dangerous substrings from the input, so nested or split payloads
+ * (`<scr<script>ipt>`, `oonnclick=`) cannot reassemble into markup:
+ *
+ * - Keeps only these tags: a, b, strong, i, em, code, br, ul, ol, li, p.
+ *   Other tags are dropped and their text content is kept.
+ * - Drops <script> and <style> elements together with their content, whatever
+ *   the case or spacing of the end tag (`</script >`, `</SCRIPT foo>`). An
+ *   unclosed block drops the rest of the input.
+ * - Kept tags lose every attribute except `href`, `title`, `target` and `rel`
+ *   on `<a>`. So inline event handlers (on*) and `style` never survive.
+ * - Keeps `href` only for http:, https: and mailto: URLs or URLs without a
+ *   scheme. `javascript:`, `data:` and other schemes are removed, including
+ *   when hidden with entities or whitespace.
+ * - Escapes `<` and `>` in text, so stray brackets and comments render as text.
+ *   A tag ends at its first `>`, even inside a quoted attribute value; the
+ *   remainder is then escaped text.
  *
  * This utility is intentionally small and dependency-free. If we decide to
  * allow richer HTML, we can swap this implementation with a vetted library
@@ -13,22 +107,37 @@
 export function sanitizeHtml(html: string): string {
   if (!html) return '';
 
-  // Remove script/style elements entirely (including contents)
-  let out = html
-    .replace(/<\/(?:script|style)>/gi, '')
-    .replace(/<(?:script|style)[\s\S]*?>[\s\S]*?<\/(?:script|style)>/gi, '');
+  let out = '';
+  let cursor = 0;
+  TAG_PATTERN.lastIndex = 0;
 
-  // Remove inline event handlers like onload=, onclick=
-  out = out.replace(/\son[a-z]+\s*=\s*"[^"]*"/gi, '');
-  out = out.replace(/\son[a-z]+\s*=\s*'[^']*'/gi, '');
-  out = out.replace(/\son[a-z]+\s*=\s*[^\s>]+/gi, '');
+  let match: RegExpExecArray | null;
+  while ((match = TAG_PATTERN.exec(html)) !== null) {
+    const [token, closingSlash, rawName, rawAttributes] = match;
+    out += escapeText(html.slice(cursor, match.index));
+    cursor = match.index + token.length;
 
-  // Neutralize javascript: protocol in href/src
-  out = out.replace(/(href|src)\s*=\s*"javascript:[^"]*"/gi, '$1="#"');
-  out = out.replace(/(href|src)\s*=\s*'javascript:[^']*'/gi, '$1="#"');
+    const name = rawName.toLowerCase();
+    const isClosing = closingSlash === '/';
 
-  // Strip non-whitelisted tags (keep: a,b,strong,i,em,code,br,ul,ol,li,p)
-  out = out.replace(/<(?!\/?(?:a|b|strong|i|em|code|br|ul|ol|li|p)\b)[^>]*>/gi, '');
+    const rawTextEnd = RAW_TEXT_END_TAGS[name];
+    if (rawTextEnd && !isClosing) {
+      rawTextEnd.lastIndex = cursor;
+      const end = rawTextEnd.exec(html);
+      cursor = end ? end.index + end[0].length : html.length;
+      TAG_PATTERN.lastIndex = cursor;
+      continue;
+    }
 
+    if (!ALLOWED_TAGS.has(name)) continue;
+
+    if (isClosing) {
+      out += `</${name}>`;
+    } else {
+      out += `<${name}${name === 'a' ? sanitizeAnchorAttributes(rawAttributes) : ''}>`;
+    }
+  }
+
+  out += escapeText(html.slice(cursor));
   return out;
 }
