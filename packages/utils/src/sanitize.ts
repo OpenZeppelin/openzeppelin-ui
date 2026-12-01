@@ -4,15 +4,19 @@ const ALLOWED_URL_SCHEMES = new Set(['http', 'https', 'mailto']);
 
 const ALLOWED_TARGETS = new Set(['_blank', '_self', '_parent', '_top']);
 
+// The patterns below never scan past the next `<` or `>` (and attribute names
+// are consumed whole), so matching stays linear on hostile input such as
+// `<a<a<a…` or `<a !!!!…` without a closing `>`.
+
 /** End tags of the elements dropped together with their content. */
 const RAW_TEXT_END_TAGS: Record<string, RegExp> = {
-  script: /<\/script\b[^>]*>/gi,
-  style: /<\/style\b[^>]*>/gi,
+  script: /<\/script\b[^<>]*>/gi,
+  style: /<\/style\b[^<>]*>/gi,
 };
 
-const TAG_PATTERN = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b([^>]*)>/g;
+const TAG_PATTERN = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b([^<>]*)>/g;
 
-const ATTRIBUTE_PATTERN = /([^\s"'<>/=]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g;
+const ATTRIBUTE_PATTERN = /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
 
 const NAMED_ENTITIES: Record<string, string> = {
   amp: '&',
@@ -67,7 +71,9 @@ function sanitizeAnchorAttributes(rawAttributes: string): string {
     if (seen.has(name)) continue; // browsers use the first occurrence
     seen.add(name);
 
-    const value = decodeEntities(match[2] ?? match[3] ?? match[4] ?? '');
+    const rawValue = match[2] ?? match[3] ?? match[4];
+    if (rawValue === undefined) continue; // valueless attribute: nothing to keep
+    const value = decodeEntities(rawValue);
 
     if (name === 'href' && !isSafeUrl(value)) continue;
     if (name === 'target' && !ALLOWED_TARGETS.has(value.toLowerCase())) continue;
@@ -97,7 +103,7 @@ function sanitizeAnchorAttributes(rawAttributes: string): string {
  *   scheme. `javascript:`, `data:` and other schemes are removed, including
  *   when hidden with entities or whitespace.
  * - Escapes `<` and `>` in text, so stray brackets and comments render as text.
- *   A tag ends at its first `>`, even inside a quoted attribute value; the
+ *   A `<` or `>` inside a quoted attribute value ends the tag early; the
  *   remainder is then escaped text.
  *
  * This utility is intentionally small and dependency-free. If we decide to

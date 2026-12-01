@@ -159,6 +159,7 @@ describe('sanitizeHtml', () => {
         '<a href="/safe">x</a>'
       );
       expect(sanitizeHtml('<a href="javascript:alert(1)" href="/safe">x</a>')).toBe('<a>x</a>');
+      expect(sanitizeHtml('<a href href="javascript:alert(1)">x</a>')).toBe('<a>x</a>');
     });
 
     it('escapes quotes and ampersands inside kept attribute values', () => {
@@ -173,6 +174,31 @@ describe('sanitizeHtml', () => {
         '<a> 0" onclick="alert(1)"&gt;x</a>'
       );
       expectInert('<a href="data:text/html,<script>alert(1)</script>">x</a>');
+    });
+
+    it('ends a tag at a "<" inside a quoted value, leaving the rest as text', () => {
+      expect(sanitizeHtml('<a title="a<b" href="/x">x</a>')).toBe('&lt;a title="a<b>x</a>');
+      expectInert('<a title="a<img src=x onerror=alert(1)>" href="/x">x</a>');
+    });
+  });
+
+  // CodeQL js/polynomial-redos: these inputs took seconds with patterns that
+  // rescan to the end of the input from every start position. At these sizes a
+  // quadratic pattern runs past the test timeout; the linear ones take
+  // milliseconds.
+  describe('hostile input stays linear', () => {
+    const n = 200_000;
+
+    it('handles a long attribute name without "="', () => {
+      expect(sanitizeHtml(`<a ${'!'.repeat(n)}>x</a>`)).toBe('<a>x</a>');
+    });
+
+    it('handles many unclosed tags', () => {
+      expect(sanitizeHtml('<a'.repeat(n / 2))).toBe('&lt;a'.repeat(n / 2));
+    });
+
+    it('handles many unterminated script end tags', () => {
+      expect(sanitizeHtml(`keep<script>${'</script'.repeat(n / 2)}`)).toBe('keep');
     });
   });
 
