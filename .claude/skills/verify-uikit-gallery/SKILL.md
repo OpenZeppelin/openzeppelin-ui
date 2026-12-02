@@ -24,10 +24,11 @@ $S/scripts/launch.sh --no-build # only when doctor says every dist/ is fresh
 ```
 
 - Starts Vite on `http://127.0.0.1:3200`. Set `VERIFY_PORT=<port>` on every script call to use another port; each port is a separate instance, so two checkouts can run side by side.
-- Ready means the script printed `launch: READY at <url>`. It waits for HTTP 200, then loads the page in headless Chromium and requires the `OpenZeppelin UI` heading and the `Overview` page to render with no page errors. A cold start takes 10-60 s while Vite pre-bundles dependencies.
+- Ready means the script printed `launch: READY at <url>`. It waits up to 120 s for HTTP 200 (and fails with the log tail if Vite never answers), then loads the page in headless Chromium and requires the `OpenZeppelin UI` heading and the `Overview` page to render with no page errors. A cold start takes 10-60 s while Vite pre-bundles dependencies.
 - The build step runs `pnpm --filter "@openzeppelin/ui-example-basic-react-app^..." build`: every workspace package the gallery imports, not the app itself. The gallery imports `@openzeppelin/ui-*` from each package's `dist/`, never `src/`.
 - After editing package source while the instance runs, rebuild only that package (`pnpm --filter @openzeppelin/ui-components build`). Vite reloads the page. Run doctor again before the next drive.
 - Needs installed dependencies (`pnpm install` at the root) and Playwright's Chromium (`pnpm --filter @openzeppelin/ui-example-basic-react-app exec playwright install chromium` if a drive reports a missing browser).
+- The scripts call `git`, `node`, `pnpm`, `curl`, `lsof`, `ps` and `pgrep`. They are standard on macOS. On a slim Linux image, install `curl`, `lsof` and `procps` first.
 - No data dir, seed or auth: the gallery keeps state in memory and in the browser profile, and every drive gets a fresh browser context.
 - The build plus a live dev server and a browser is a heavy job. On a shared machine, start it through whatever queue the machine uses for heavy runs, keep the session short, and run cleanup as soon as the proof is captured.
 
@@ -60,6 +61,7 @@ node $S/scripts/gallery.mjs run $S/journeys/form-submit.mjs [--name my-proof] [-
 
 - `check`: loads the shell and fails on page errors.
 - `snap`: opens one demo page and captures the viewport and the full page, each as a screenshot plus an ARIA snapshot of `<main>`. Use it to look at a page, not as proof that an interaction works.
+- `--name` (and the `--demo` default for `snap`) becomes the evidence folder suffix, reduced to lowercase letters, digits and dashes.
 - `run`: runs a journey file, which is how you prove a behaviour. Records video, a numbered step journal, captures, console errors and git state. Exits `1` on the first failed assertion and captures a `failure` screenshot.
 
 A journey is an ES module whose default export receives `{ page, expect, gallery, step, capture }`:
@@ -88,7 +90,7 @@ The feature map in `features/` lists what to drive for each user-facing area. Re
 
 ## Evidence
 
-Each `snap` or `run` writes `.verify/evidence/<UTC timestamp>-<name>/` (gitignored) and prints the path:
+Each `snap` or `run` writes `.verify/evidence/<UTC timestamp>-<name>/` (gitignored; a second run in the same second gets a `-2` suffix) and prints the path:
 
 - `journal.md`: numbered user actions, the captures taken after each, and the verdict;
 - `NN-<name>.png` and `NN-<name>.aria.yml`: screenshot and ARIA snapshot per capture;
@@ -112,7 +114,7 @@ Proof standards:
 $S/scripts/cleanup.sh   # same VERIFY_PORT as launch
 ```
 
-Stops the Vite PID that launch recorded, along with its child processes, and removes `.verify/state/<port>/`. It never kills by process name and never touches `.verify/evidence/`. If it warns that the port is still held, something else owns it: leave it alone. Run cleanup after every failed iteration too, then launch again.
+Stops the Vite PID that launch recorded, along with its child processes, but only while that PID is still Vite serving this checkout's `examples/basic-react-app`. It always removes `.verify/state/<port>/`. It never kills by process name and never touches `.verify/evidence/`. If it warns that the port is still held, something else owns it: leave it alone. Run cleanup after every failed iteration too, then launch again.
 
 ## Helpers
 
@@ -128,7 +130,7 @@ All honour `VERIFY_PORT` (default `3200`). `gallery.mjs` also accepts `--url` or
 
 ## Verify in a consumer app
 
-To see a UIKit change inside a real consumer (UI Builder, Role Manager), link this checkout into that repo with the `oz-ui-dev` CLI shipped here (`packages/dev-cli`). In the consumer checkout:
+To see a UIKit change inside a real consumer (UI Builder, Role Manager), link this checkout into that repo with the `oz-ui-dev` CLI shipped here (`packages/dev-cli`). The consumer must already be set up for it: `@openzeppelin/ui-dev-cli` installed, a `.openzeppelin-dev.json`, the `.pnpmfile.cjs` hook and the `dev:local` / `dev:npm` scripts. A consumer without them needs `pnpm add -D @openzeppelin/ui-dev-cli` and then `pnpm exec oz-ui-dev init --project "$PWD" --family ui`, which writes those files and scripts (see `packages/dev-cli/README.md`). That setup is a change to the consumer repo; make it there, not as part of a verification run. In a set-up consumer checkout:
 
 ```bash
 LOCAL_UI_PATH=/abs/path/to/this/checkout pnpm dev:local   # builds UIKit here, packs tarballs, reinstalls there

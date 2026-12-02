@@ -8,7 +8,10 @@ source "$(dirname "${BASH_SOURCE[0]}")/_env.sh"
 
 if [[ -f "$PID_FILE" ]]; then
   pid="$(cat "$PID_FILE")"
-  if kill -0 "$pid" 2>/dev/null && [[ "$(ps -o command= -p "$pid")" == *vite.js* ]]; then
+  # Kill only a live Vite serving this checkout's app: a recycled PID or another
+  # checkout's server must survive a stale state file.
+  if kill -0 "$pid" 2>/dev/null && [[ "$(ps -o command= -p "$pid")" == *vite.js* ]] \
+    && [[ "$(process_cwd "$pid")" == "$APP_DIR" ]]; then
     children="$(pgrep -P "$pid" || true)"
     kill "$pid" 2>/dev/null
     for _ in $(seq 1 10); do kill -0 "$pid" 2>/dev/null || break; sleep 0.5; done
@@ -17,7 +20,7 @@ if [[ -f "$PID_FILE" ]]; then
     for child in $children; do kill "$child" 2>/dev/null; done
     echo "cleanup: stopped vite pid $pid"
   else
-    echo "cleanup: pid $pid is gone or no longer vite; nothing to stop"
+    echo "cleanup: pid $pid is gone, not vite, or not serving $APP_DIR; nothing stopped"
   fi
 else
   echo "cleanup: no instance recorded for port $VERIFY_PORT"

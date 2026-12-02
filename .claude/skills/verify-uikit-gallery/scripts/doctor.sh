@@ -18,7 +18,7 @@ if instance_alive; then
   ok "vite pid $pid from $PID_FILE is alive"
   command_line="$(ps -o command= -p "$pid")"
   [[ "$command_line" == *vite.js* ]] && ok "pid $pid is vite" || fail "pid $pid is not vite: $command_line"
-  cwd="$(lsof -a -p "$pid" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p')"
+  cwd="$(process_cwd "$pid")"
   [[ "$cwd" == "$APP_DIR" ]] && ok "serving this checkout ($cwd)" || fail "pid $pid serves '$cwd', not $APP_DIR"
   owner="$(port_owner)"
   [[ "$owner" == "$pid" ]] && ok "port $VERIFY_PORT is owned by pid $pid" || fail "port $VERIFY_PORT is owned by '${owner:-nobody}', not pid $pid"
@@ -34,6 +34,8 @@ fi
 
 # The gallery imports the UIKit packages from dist/, so a source edit is invisible until
 # that package is rebuilt. Driving a stale build proves nothing about the change.
+# A crash must fail doctor, not read as "nothing stale"; node's error goes to stderr.
+freshness_ran=1
 stale="$(node --input-type=module - "$REPO_ROOT" <<'NODE'
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -64,8 +66,10 @@ for (const dir of readdirSync(join(root, 'packages'))) {
   if (newest(join(pkgPath, 'src')) > newest(join(pkgPath, 'dist'))) console.log(name);
 }
 NODE
-)"
-if [[ -z "$stale" ]]; then
+)" || freshness_ran=0
+if [[ "$freshness_ran" == 0 ]]; then
+  fail "the dist/ freshness check crashed (error above); build freshness is unknown"
+elif [[ -z "$stale" ]]; then
   ok "every consumed package's dist/ is newer than its src/"
 else
   while IFS= read -r name; do

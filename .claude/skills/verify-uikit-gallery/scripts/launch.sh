@@ -54,15 +54,24 @@ rm -f "$PID_FILE" "$LOG_FILE" "$URL_FILE"
 echo "$APP_URL" >"$URL_FILE"
 echo "launch: started vite (pid $(cat "$PID_FILE")), log at $LOG_FILE"
 
-for _ in $(seq 1 120); do
+startup_seconds=120
+answered=0
+for _ in $(seq 1 "$startup_seconds"); do
   if ! instance_alive; then
     echo "launch: vite exited during startup. Last log lines:" >&2
     tail -n 30 "$LOG_FILE" >&2
     exit 1
   fi
-  if curl -fsS -o /dev/null "$APP_URL/"; then break; fi
+  # -s without -S: connection refused is expected while Vite starts.
+  if curl -fs -o /dev/null "$APP_URL/"; then answered=1; break; fi
   sleep 1
 done
+if [[ "$answered" == 0 ]]; then
+  echo "launch: vite did not answer $APP_URL within ${startup_seconds}s. Last log lines:" >&2
+  tail -n 30 "$LOG_FILE" >&2
+  echo "launch: the server is still running; run cleanup.sh before trying again." >&2
+  exit 1
+fi
 
 # HTTP 200 only means Vite answers. Ready means the gallery shell renders in a browser.
 if node "$SCRIPT_DIR/gallery.mjs" check --url "$APP_URL"; then

@@ -45,11 +45,30 @@ function resolveUrl(flagUrl) {
   return usage(`no instance recorded for port ${port}; run launch.sh or pass --url`);
 }
 
+/** Lowercase a-z0-9 and dashes only, so a run name can never escape the evidence root. */
+function slugify(text) {
+  const slug = String(text)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return slug || usage(`name '${text}' has no letters or digits`);
+}
+
+/** Creates a new evidence dir; a second run in the same second gets a -2, -3... suffix. */
 function createEvidenceDir(name) {
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
-  const dir = join(REPO_ROOT, '.verify/evidence', `${stamp}-${name}`);
-  mkdirSync(dir, { recursive: true });
-  return dir;
+  const base = `${stamp}-${slugify(name)}`;
+  const root = join(REPO_ROOT, '.verify/evidence');
+  mkdirSync(root, { recursive: true });
+  for (let attempt = 1; ; attempt += 1) {
+    const dir = join(root, attempt > 1 ? `${base}-${attempt}` : base);
+    try {
+      mkdirSync(dir); // not recursive: fails with EEXIST instead of sharing a dir
+      return dir;
+    } catch (error) {
+      if (error.code !== 'EEXIST') throw error;
+    }
+  }
 }
 
 function gitState() {
@@ -189,8 +208,7 @@ async function commandCheck(values) {
 async function commandSnap(values) {
   if (!values.demo) usage('snap needs --demo <sidebar label>');
   const url = resolveUrl(values.url);
-  const name = values.name ?? values.demo.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-  const dir = createEvidenceDir(name);
+  const dir = createEvidenceDir(values.name ?? values.demo);
   const meta = { command: process.argv.slice(2), url, git: gitState(), startedAt: new Date() };
   await withPage(
     { url, dir, width: Number(values.width), height: Number(values.height) },
