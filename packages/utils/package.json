@@ -64,6 +64,7 @@
     "@types/node": "^22.19.15",
     "@types/uuid": "^10.0.0",
     "@types/validator": "^13.15.2",
+    "fast-check": "^4.11.0",
     "jsdom": "^26.1.0",
     "typescript": "^5.8.3",
     "vitest": "^4.1.12"
