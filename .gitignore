@@ -60,6 +60,9 @@ packages/cli/autoresearch/
 /artifacts/
 .maestri/
 
+# Evidence and run state from the verify-uikit-gallery skill (.claude/skills/)
+/.verify/
+
 # Browser-test run output. No suite compares against these, so they are failure
 # captures from the last local `pnpm test:browser`, not visual baselines.
 .vitest-attachments/
