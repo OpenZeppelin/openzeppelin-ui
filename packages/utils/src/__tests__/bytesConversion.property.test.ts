@@ -49,7 +49,12 @@ describe('bytesConversion properties', () => {
   it('accepts exactly the strings that are prefixed or bare even-length hex', () => {
     fc.assert(
       fc.property(
-        fc.oneof(fc.string({ maxLength: 16 }), fc.stringMatching(/^(0x)?[0-9a-fA-FxX]{0,9}$/)),
+        fc.oneof(
+          fc.string({ maxLength: 16 }),
+          fc
+            .tuple(fc.constantFrom('', '0x', '0X'), fc.stringMatching(/^[0-9a-fA-FxX]{0,9}$/))
+            .map(([prefix, body]) => prefix + body)
+        ),
         (input) => {
           const valid = /^(0x)?([0-9a-fA-F]{2})*$/.test(input);
           if (valid) {

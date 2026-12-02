@@ -59,7 +59,10 @@ function obfuscatedChar(char: string): fc.Arbitrary<string> {
   );
 }
 
-/** Characters browsers skip inside a URL scheme, raw or as references. */
+/**
+ * Characters the sanitizer strips from a scheme, raw or as references (browsers
+ * strip tab/LF/CR anywhere, C0 and space at the edges).
+ */
 const schemeNoise = fc.array(
   fc.constantFrom(
     '\t',
