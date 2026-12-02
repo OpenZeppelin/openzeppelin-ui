@@ -1,0 +1,15 @@
+# OSV-Scanner configuration for pnpm-lock.yaml (OSV-Scanner reads the
+# osv-scanner.toml next to each lockfile it scans).
+#
+# Each entry is an advisory with no patched version reachable through any
+# supported upstream release. Revisit each one before its ignoreUntil date.
+
+[[IgnoredVulns]]
+id = "GHSA-848j-6mx2-7j84"
+ignoreUntil = 2027-06-02
+reason = "elliptic has no patched release (6.6.1 is latest); it reaches only the example app via adapter-stellar > stellar-wallets-kit > @hot-wallet/sdk > @near-js/crypto > secp256k1, and the latest of each still requires it."
+
+[[IgnoredVulns]]
+id = "GHSA-mrhx-c7xc-m3w5"
+ignoreUntil = 2027-06-02
+reason = "zod is fixed only in 4.6.6; zod 3 reaches only the example app via wagmi > @base-org/account > @coinbase/cdp-sdk, whose latest release still requires zod ^3.25.76."

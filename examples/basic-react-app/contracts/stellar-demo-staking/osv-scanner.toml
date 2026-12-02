@@ -1,0 +1,25 @@
+# OSV-Scanner configuration for this contract's Cargo.lock (OSV-Scanner reads
+# the osv-scanner.toml next to each lockfile it scans).
+#
+# Each entry is an advisory with no patched version reachable through any
+# released soroban-sdk. Revisit each one before its ignoreUntil date.
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0387"
+ignoreUntil = 2027-06-02
+reason = "crypto-bigint is fixed only in 0.7.6+; soroban-env-host (latest included) requires k256/p256/elliptic-curve 0.13, which pin crypto-bigint 0.5 (0.5.5 is the last 0.5 release)."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0620"
+ignoreUntil = 2027-06-02
+reason = "curve25519-dalek is fixed only in 5.1.0; soroban-env-host (latest included) requires ed25519-dalek 2, which pins curve25519-dalek 4. The bug is in the AVX-512 backend, which a wasm contract does not use."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0543"
+ignoreUntil = 2027-06-02
+reason = "chrono is unmaintained, with no fixed version; it is an optional dependency of serde_with (via stellar-xdr), listed in the lockfile but not compiled into the contract."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2024-0436"
+ignoreUntil = 2027-06-02
+reason = "paste is unmaintained, with no fixed version; it is a build-time proc-macro used by crates that soroban-env-host requires (arkworks, wasmi)."
