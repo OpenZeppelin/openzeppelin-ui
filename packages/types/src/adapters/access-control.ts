@@ -221,9 +221,10 @@ export interface PendingAdminTransfer {
 }
 
 /**
- * Admin information for AccessControl contracts
+ * Admin information for AccessControl and single-admin contracts
  *
- * Extended to support two-step admin transfer with pending transfer state.
+ * Extended to support two-step admin transfer with pending transfer state, and contracts
+ * governed by a single admin address (e.g., Stellar Asset Contract).
  *
  * @example Active state (basic)
  * ```typescript
@@ -247,11 +248,19 @@ export interface PendingAdminTransfer {
  * ```typescript
  * { admin: null, state: 'renounced' }
  * ```
+ *
+ * @example No admin by design (e.g., the native XLM Stellar Asset Contract)
+ * ```typescript
+ * { admin: null }
+ * ```
  */
 export interface AdminInfo {
   /** The current admin address, or null if no admin */
   admin: string | null;
-  /** Current admin state (optional for backward compatibility) */
+  /**
+   * Current admin state (optional for backward compatibility).
+   * Omitted when the contract has no admin by design, as opposed to a renounced admin.
+   */
   state?: AdminState;
   /** Pending transfer details (present when state is 'pending') */
   pendingTransfer?: PendingAdminTransfer;
@@ -604,11 +613,14 @@ export interface AccessControlService {
   ): Promise<OperationResult>;
 
   /**
-   * Get the current admin and admin transfer state of an AccessControl contract
+   * Get the current admin and admin transfer state of an AccessControl or single-admin contract
    *
    * Retrieves the current admin and checks for pending two-step admin transfers.
    * Only applicable for contracts that support two-step admin transfer or have a
    * single admin (check the `hasTwoStepAdmin` or `hasSingleAdmin` capability).
+   *
+   * For a contract with no admin by design (e.g., the native XLM Stellar Asset Contract),
+   * resolves to `{ admin: null }` with no `state` and does not throw.
    *
    * @param contractAddress The contract address
    * @returns Promise resolving to admin information with state
