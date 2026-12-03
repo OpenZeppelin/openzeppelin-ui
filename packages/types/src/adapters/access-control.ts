@@ -18,7 +18,10 @@ export interface AccessControlCapabilities {
   hasTwoStepOwnable: boolean;
   /** Whether the contract implements AccessControl */
   hasAccessControl: boolean;
-  /** Whether the contract supports two-step admin transfer with expiration (e.g. Stellar AccessControl) */
+  /**
+   * Whether the contract supports two-step admin transfer with expiration (e.g. Stellar AccessControl).
+   * Mutually exclusive with `hasOneStepAdminTransfer`.
+   */
   hasTwoStepAdmin: boolean;
   /** Whether roles can be enumerated directly (vs requiring event reconstruction) */
   hasEnumerableRoles: boolean;
@@ -54,6 +57,10 @@ export interface AccessControlCapabilities {
   /**
    * `transferAdminRole` replaces the admin immediately: there is no acceptance step
    * and no expiration (e.g., Stellar Asset Contract `set_admin`).
+   *
+   * Mutually exclusive with `hasTwoStepAdmin`: an adapter must not set both, and must not
+   * set this flag when `getExpirationMetadata(…, 'admin')` reports mode `'required'`.
+   * Consumers should treat either combination as inconsistent and offer no admin transfer.
    */
   hasOneStepAdminTransfer?: boolean;
 
@@ -81,7 +88,12 @@ export interface AccessControlCapabilities {
  * ```
  */
 export interface AccessControlLabels {
-  /** Name of the contract kind (e.g., "Stellar Asset Contract") */
+  /**
+   * Name of the contract kind (e.g., "Stellar Asset Contract").
+   *
+   * Set only for contract kinds the adapter supports: consumers may read its presence as a
+   * support signal, so adapters must leave it unset for contracts they do not recognize.
+   */
   contractType?: string;
   /** Short feature badges to show next to the contract type (e.g., "One-Step Admin Transfer") */
   features?: string[];
@@ -241,6 +253,9 @@ export interface AdminInfo {
   /**
    * Whether the admin is an account or a contract.
    * Omitted when the adapter cannot tell, or when there is no admin.
+   *
+   * When omitted, consumers should not guess the kind from the address format
+   * and should show only generic text about the admin.
    */
   adminAddressKind?: AdminAddressKind;
 
