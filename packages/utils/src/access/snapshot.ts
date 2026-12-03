@@ -63,15 +63,27 @@ export function validateSnapshot(snapshot: AccessSnapshot): boolean {
     if (!snapshot.ownership || typeof snapshot.ownership !== 'object') {
       return false;
     }
-    if (
-      snapshot.ownership.owner !== null &&
-      (typeof snapshot.ownership.owner !== 'string' || snapshot.ownership.owner.trim() === '')
-    ) {
+    if (!isNullOrNonEmptyString(snapshot.ownership.owner)) {
+      return false;
+    }
+  }
+
+  // Validate admin if present
+  if (snapshot.admin !== undefined) {
+    if (!snapshot.admin || typeof snapshot.admin !== 'object') {
+      return false;
+    }
+    if (!isNullOrNonEmptyString(snapshot.admin.admin)) {
       return false;
     }
   }
 
   return true;
+}
+
+/** An owner or admin slot holds either an address or null (no holder). */
+function isNullOrNonEmptyString(value: unknown): boolean {
+  return value === null || (typeof value === 'string' && value.trim() !== '');
 }
 
 /**
