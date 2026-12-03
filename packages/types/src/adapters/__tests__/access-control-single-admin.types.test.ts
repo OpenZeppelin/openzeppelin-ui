@@ -3,7 +3,7 @@
  *
  * Compile-time assertions: the new fields are optional (objects written before they
  * existed still type-check), exported from the package index, and reject invalid values.
- * `pnpm typecheck` (and the build) fail if they drift.
+ * `pnpm typecheck` fails if they drift (the build compiles only the package entry, not tests).
  *
  * Runtime `expect`s exist only so Vitest registers the file.
  */

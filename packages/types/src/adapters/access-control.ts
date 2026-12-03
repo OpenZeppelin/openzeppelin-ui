@@ -51,6 +51,9 @@ export interface AccessControlCapabilities {
   /**
    * Contract is governed by a single admin address, readable with `getAdminInfo`,
    * without Ownable or role-based access control (e.g., Stellar Asset Contract).
+   *
+   * Support gate: a consumer can treat the contract as supported when `hasAccessControl`,
+   * `hasOwnable` or `hasSingleAdmin` is true, or `labels.contractType` is set.
    */
   hasSingleAdmin?: boolean;
 
@@ -93,6 +96,9 @@ export interface AccessControlLabels {
    *
    * Set only for contract kinds the adapter supports: consumers may read its presence as a
    * support signal, so adapters must leave it unset for contracts they do not recognize.
+   *
+   * Support gate: a consumer can treat the contract as supported when `hasAccessControl`,
+   * `hasOwnable` or `hasSingleAdmin` is true, or `contractType` is set.
    */
   contractType?: string;
   /** Short feature badges to show next to the contract type (e.g., "One-Step Admin Transfer") */
@@ -610,20 +616,20 @@ export interface AccessControlService {
   getAdminInfo?(contractAddress: string): Promise<AdminInfo>;
 
   /**
-   * Initiate an admin role transfer (two-step transfer)
+   * Initiate an admin role transfer
    *
    * For two-step AccessControl contracts, this initiates a transfer that must be
-   * accepted by the pending admin before the expiration ledger. Only applicable
-   * for contracts that support two-step admin transfer (check `hasTwoStepAdmin` capability).
-   *
-   * When `hasOneStepAdminTransfer` is true, the new admin takes over as soon as the
-   * transaction lands and `expirationBlock` is ignored.
+   * accepted by the pending admin before the expiration ledger. When
+   * `hasOneStepAdminTransfer` is true, the new admin takes over as soon as the
+   * transaction lands. Only applicable for contracts that support admin transfer
+   * (check the `hasTwoStepAdmin` or `hasOneStepAdminTransfer` capability).
    *
    * @param contractAddress The contract address
    * @param newAdmin The new admin address
    * @param expirationBlock The block/ledger number by which the transfer must be accepted.
-   *   Required for chains with expiration (e.g., Stellar). Optional for EVM
-   *   (the contract's built-in delay determines the accept schedule).
+   *   Required for two-step transfer on chains with expiration (e.g., Stellar AccessControl).
+   *   Optional for EVM (the contract's built-in delay determines the accept schedule).
+   *   Ignored for one-step transfer (`hasOneStepAdminTransfer`): pass `undefined`.
    * @param executionConfig Execution configuration specifying method (eoa, relayer, etc.)
    * @param onStatusChange Optional callback for status updates
    * @param runtimeApiKey Optional session-only API key for methods like Relayer
