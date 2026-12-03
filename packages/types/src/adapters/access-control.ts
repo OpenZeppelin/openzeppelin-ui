@@ -42,6 +42,53 @@ export interface AccessControlCapabilities {
 
   /** Contract supports changing/rolling back admin transfer delay (e.g., EVM AccessControlDefaultAdminRules) */
   hasAdminDelayManagement?: boolean;
+
+  // === Single-admin contracts (default false when omitted) ===
+
+  /**
+   * Contract is governed by a single admin address, readable with `getAdminInfo`,
+   * without Ownable or role-based access control (e.g., Stellar Asset Contract).
+   */
+  hasSingleAdmin?: boolean;
+
+  /**
+   * `transferAdminRole` replaces the admin immediately: there is no acceptance step
+   * and no expiration (e.g., Stellar Asset Contract `set_admin`).
+   */
+  hasOneStepAdminTransfer?: boolean;
+
+  /**
+   * Display text supplied by the adapter for contract kinds the UI has no built-in copy for.
+   * Omitted when the UI's generic wording applies.
+   */
+  labels?: AccessControlLabels;
+}
+
+/**
+ * Adapter-supplied display text for an access control contract.
+ *
+ * Lets the UI present a chain-specific contract kind without chain-specific code.
+ * Values are plain text and shown as given; the UI does not translate or reformat them.
+ *
+ * @example Stellar Asset Contract
+ * ```typescript
+ * {
+ *   contractType: 'Stellar Asset Contract',
+ *   features: ['One-Step Admin Transfer'],
+ *   adminName: 'Asset Admin',
+ *   adminDescription: 'Can mint, clawback, set authorization and replace the admin.',
+ * }
+ * ```
+ */
+export interface AccessControlLabels {
+  /** Name of the contract kind (e.g., "Stellar Asset Contract") */
+  contractType?: string;
+  /** Short feature badges to show next to the contract type (e.g., "One-Step Admin Transfer") */
+  features?: string[];
+  /** Display name for the admin (e.g., "Asset Admin"); the UI falls back to its generic "Admin" label */
+  adminName?: string;
+  /** One-sentence description of what the admin can do */
+  adminDescription?: string;
 }
 
 /**
@@ -124,6 +171,14 @@ export interface OwnershipInfo {
 export type AdminState = 'active' | 'pending' | 'expired' | 'renounced';
 
 /**
+ * Kind of address holding the admin role
+ *
+ * - 'account': Controlled by a key pair, so a connected wallet can act as the admin
+ * - 'contract': A smart contract (e.g., a multisig or governor); a wallet cannot sign as it directly
+ */
+export type AdminAddressKind = 'account' | 'contract';
+
+/**
  * Pending admin transfer details for two-step AccessControl contracts
  *
  * Contains information about an initiated but not yet accepted admin transfer.
@@ -182,6 +237,12 @@ export interface AdminInfo {
   state?: AdminState;
   /** Pending transfer details (present when state is 'pending') */
   pendingTransfer?: PendingAdminTransfer;
+
+  /**
+   * Whether the admin is an account or a contract.
+   * Omitted when the adapter cannot tell, or when there is no admin.
+   */
+  adminAddressKind?: AdminAddressKind;
 
   /**
    * Admin transfer delay information (populated by EVM adapter from on-chain defaultAdminDelay).
@@ -290,6 +351,8 @@ export interface AccessSnapshot {
   roles: RoleAssignment[];
   /** Optional ownership information */
   ownership?: OwnershipInfo;
+  /** Optional admin information (e.g., for single-admin or two-step admin contracts) */
+  admin?: AdminInfo;
 }
 
 /**
@@ -523,8 +586,8 @@ export interface AccessControlService {
    * Get the current admin and admin transfer state of an AccessControl contract
    *
    * Retrieves the current admin and checks for pending two-step admin transfers.
-   * Only applicable for contracts that support two-step admin transfer
-   * (check `hasTwoStepAdmin` capability).
+   * Only applicable for contracts that support two-step admin transfer or have a
+   * single admin (check the `hasTwoStepAdmin` or `hasSingleAdmin` capability).
    *
    * @param contractAddress The contract address
    * @returns Promise resolving to admin information with state
@@ -537,6 +600,9 @@ export interface AccessControlService {
    * For two-step AccessControl contracts, this initiates a transfer that must be
    * accepted by the pending admin before the expiration ledger. Only applicable
    * for contracts that support two-step admin transfer (check `hasTwoStepAdmin` capability).
+   *
+   * When `hasOneStepAdminTransfer` is true, the new admin takes over as soon as the
+   * transaction lands and `expirationBlock` is ignored.
    *
    * @param contractAddress The contract address
    * @param newAdmin The new admin address
