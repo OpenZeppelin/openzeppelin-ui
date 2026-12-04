@@ -55,8 +55,8 @@ export interface AccessControlCapabilities {
    * Support gate: a consumer can treat the contract as supported when `hasAccessControl`,
    * `hasOwnable` or `hasSingleAdmin` is true, or `labels.contractType` is set.
    *
-   * Present only when true: adapters omit it otherwise, so snapshots of existing contracts
-   * gain no new key. Exception: a contract with no admin by design (e.g., the native XLM
+   * Present only when true: adapters omit it otherwise, so stored or serialized capabilities
+   * of existing contracts gain no new key. Exception: a contract with no admin by design (e.g., the native XLM
    * Stellar Asset Contract) may report it as `false`.
    */
   hasSingleAdmin?: boolean;
@@ -69,8 +69,8 @@ export interface AccessControlCapabilities {
    * set this flag when `getExpirationMetadata(…, 'admin')` reports mode `'required'`.
    * Consumers should treat either combination as inconsistent and offer no admin transfer.
    *
-   * Present only when true: adapters omit it otherwise, so snapshots of existing contracts
-   * gain no new key. Exception: a contract with no admin by design (e.g., the native XLM
+   * Present only when true: adapters omit it otherwise, so stored or serialized capabilities
+   * of existing contracts gain no new key. Exception: a contract with no admin by design (e.g., the native XLM
    * Stellar Asset Contract) may report it as `false`.
    */
   hasOneStepAdminTransfer?: boolean;
@@ -625,13 +625,16 @@ export interface AccessControlService {
    *
    * Retrieves the current admin and checks for pending two-step admin transfers.
    * Only applicable for contracts that support two-step admin transfer or have a
-   * single admin (check the `hasTwoStepAdmin` or `hasSingleAdmin` capability).
+   * single admin (check the `hasTwoStepAdmin` or `hasSingleAdmin` capability). May also be
+   * called when `labels.contractType` is set, since a contract with no admin by design
+   * may report `hasSingleAdmin` as `false`.
    *
    * For a contract with no admin by design (e.g., the native XLM Stellar Asset Contract),
    * resolves to `{ admin: null }` with no `state` and does not throw.
    *
    * @param contractAddress The contract address
-   * @returns Promise resolving to admin information with state
+   * @returns Promise resolving to admin information; `state` is omitted when the contract
+   *   has no admin by design
    */
   getAdminInfo?(contractAddress: string): Promise<AdminInfo>;
 
