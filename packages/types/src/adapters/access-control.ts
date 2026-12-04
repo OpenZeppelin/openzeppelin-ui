@@ -54,6 +54,10 @@ export interface AccessControlCapabilities {
    *
    * Support gate: a consumer can treat the contract as supported when `hasAccessControl`,
    * `hasOwnable` or `hasSingleAdmin` is true, or `labels.contractType` is set.
+   *
+   * Present only when true: adapters omit it otherwise, so snapshots of existing contracts
+   * gain no new key. Exception: a contract with no admin by design (e.g., the native XLM
+   * Stellar Asset Contract) may report it as `false`.
    */
   hasSingleAdmin?: boolean;
 
@@ -64,6 +68,10 @@ export interface AccessControlCapabilities {
    * Mutually exclusive with `hasTwoStepAdmin`: an adapter must not set both, and must not
    * set this flag when `getExpirationMetadata(…, 'admin')` reports mode `'required'`.
    * Consumers should treat either combination as inconsistent and offer no admin transfer.
+   *
+   * Present only when true: adapters omit it otherwise, so snapshots of existing contracts
+   * gain no new key. Exception: a contract with no admin by design (e.g., the native XLM
+   * Stellar Asset Contract) may report it as `false`.
    */
   hasOneStepAdminTransfer?: boolean;
 
