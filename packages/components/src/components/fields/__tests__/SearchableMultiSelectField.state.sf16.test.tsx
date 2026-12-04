@@ -168,6 +168,8 @@ describe('INV-8: submitted order is pick order, never item order', () => {
     expect(handle.submits.at(-1)).toEqual({ countries: [] });
   });
 
+  // Checks values, not speed. ~1.7 s alone (25 mounts × up to 8 clicks),
+  // and 3-4× that on a loaded machine, so the timeout is explicit instead of the 5 s default.
   it('property: 25 seeded toggle sequences match the toggleId reference model', async () => {
     const rand = seeded(16);
     for (let run = 0; run < 25; run += 1) {
@@ -194,7 +196,7 @@ describe('INV-8: submitted order is pick order, never item order', () => {
       expect(value(handle)).toEqual(model);
       unmount();
     }
-  });
+  }, 30_000);
 });
 
 // ── INV-9 ─────────────────────────────────────────────────────────────────────────────────

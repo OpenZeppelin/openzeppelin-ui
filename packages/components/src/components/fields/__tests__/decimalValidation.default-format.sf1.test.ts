@@ -547,33 +547,74 @@ describe('INV-18: bounded cost', () => {
     return best;
   }
 
+  /**
+   * CPU time in ms of this thread (or, before Node 22.19, of this process). Unlike wall-clock,
+   * it does not grow while a busy machine has the thread descheduled.
+   */
+  function cpuMs(): number {
+    const { user, system } =
+      typeof process.threadCpuUsage === 'function' ? process.threadCpuUsage() : process.cpuUsage();
+    return (user + system) / 1000;
+  }
+
+  /**
+   * Cost of one call at 10× the input ÷ cost of ten calls at 1×: ~1 if linear, ~10 if
+   * quadratic. Samples alternate between the two so both sides see the same conditions, and
+   * each side keeps its cheapest sample, so a GC pause or a slow core in some samples does not
+   * count. The ten small calls are floored at 1 ms (0.1 ms each) so sub-millisecond paths
+   * don't divide timer noise by ~0.
+   */
+  function growthPerUnitWork(small: () => unknown, large: () => unknown, samples = 7): number {
+    small(); // warm-up, so JIT compilation is not timed
+    large();
+    let smallMs = Infinity;
+    let largeMs = Infinity;
+    for (let i = 0; i < samples; i += 1) {
+      let t0 = cpuMs();
+      for (let k = 0; k < 10; k += 1) small();
+      smallMs = Math.min(smallMs, cpuMs() - t0);
+      t0 = cpuMs();
+      large();
+      largeMs = Math.min(largeMs, cpuMs() - t0);
+    }
+    return largeMs / Math.max(smallMs, 1);
+  }
+
+  function costCases(n: number): Record<string, () => string | null> {
+    const plain = `${'7'.repeat(Math.max(1, n - 3))}.25`;
+    const nines = `${'9'.repeat(Math.max(1, n - 3))}.95`;
+    const nearMiss = `${'1'.repeat(n)}x`;
+    const dots = '.'.repeat(n);
+    return {
+      plain: () => formatAmountText(plain, 1),
+      nines: () => formatAmountText(nines, 1),
+      nearMiss: () => formatAmountText(nearMiss, 2),
+      dots: () => formatAmountText(dots, 2),
+      step: () => stepAmountText(plain, { direction: 1, step: 0.01, decimals: 2 }),
+    };
+  }
+
   it('plain, all-nines carry and near misses: 10k→100k growth ~linear', () => {
     const sizes = [10, 1_000, 10_000, 100_000] as const;
     const bySize: Record<number, Record<string, number>> = {};
     for (const n of sizes) {
-      const plain = `${'7'.repeat(Math.max(1, n - 3))}.25`;
-      const nines = `${'9'.repeat(Math.max(1, n - 3))}.95`;
-      const nearMiss = `${'1'.repeat(n)}x`;
-      const dots = '.'.repeat(n);
-      expect(formatAmountText(plain, 1)).not.toBeNull();
-      expect(formatAmountText(nines, 1)).toBe(`1${'0'.repeat(Math.max(1, n - 3))}.0`);
-      expect(formatAmountText(nearMiss, 2)).toBeNull();
-      expect(formatAmountText(dots, 2)).toBeNull();
-      expect(stepAmountText(plain, { direction: 1, step: 0.01, decimals: 2 })).not.toBeNull();
-      bySize[n] = {
-        plain: minMs(() => formatAmountText(plain, 1)),
-        nines: minMs(() => formatAmountText(nines, 1)),
-        nearMiss: minMs(() => formatAmountText(nearMiss, 2)),
-        dots: minMs(() => formatAmountText(dots, 2)),
-        step: minMs(() => stepAmountText(plain, { direction: 1, step: 0.01, decimals: 2 })),
-      };
+      const cases = costCases(n);
+      expect(cases.plain?.()).not.toBeNull();
+      expect(cases.nines?.()).toBe(`1${'0'.repeat(Math.max(1, n - 3))}.0`);
+      expect(cases.nearMiss?.()).toBeNull();
+      expect(cases.dots?.()).toBeNull();
+      expect(cases.step?.()).not.toBeNull();
+      bySize[n] = Object.fromEntries(Object.entries(cases).map(([name, op]) => [name, minMs(op)]));
     }
-    // 10× input ⇒ ~10× time if linear, ~100× if quadratic. Cap at 50 (half of quadratic)
-    // so parallel-suite / CI timer noise does not flake while still catching O(n²).
-    for (const name of Object.keys(bySize[10_000] ?? {})) {
-      const t10k = bySize[10_000]?.[name] ?? Infinity;
-      const t100k = bySize[100_000]?.[name] ?? Infinity;
-      expect(t100k / Math.max(t10k, 0.1), `${name} 10k→100k growth`).toBeLessThan(50);
+    // Per unit of work, 10× input costs ~1× if linear and ~10× if quadratic. V8's BigInt
+    // decimal parse / print is sub-quadratic (~n^1.5), so plain, nines and step measure ~3.4×.
+    // Cap at 5 (half of quadratic, the old "100k ÷ 10k < 50") to still catch O(n²). CPU time,
+    // not wall-clock: wall-clock ratios doubled on a loaded machine and crossed the cap.
+    const small = costCases(10_000);
+    const large = costCases(100_000);
+    for (const [name, op] of Object.entries(small)) {
+      const growth = growthPerUnitWork(op, large[name] ?? (() => null));
+      expect(growth, `${name} 10k→100k growth per unit of work`).toBeLessThan(5);
     }
     // Absolute wall-clock is local-only; shared CI runners are too noisy for ms budgets.
     if (!process.env.CI) {
