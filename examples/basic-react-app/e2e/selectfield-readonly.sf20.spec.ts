@@ -204,7 +204,9 @@ test('scenario 3: during the save the Role select never opens, keeps focus, and 
   await expect(page.getByRole('listbox')).toBeVisible();
   await page.getByRole('option', { name: 'Viewer' }).click();
   await expect(role).toHaveText('Viewer');
-  expect(await activeId(page)).toBe('roRole');
+  // Radix moves focus back to the trigger after the list closes, a moment after the value
+  // text updates, so wait for it instead of reading activeElement once.
+  await expect(role).toBeFocused();
   await page.keyboard.type('o'); // typeahead commits again (INV-17)
   await expect(role).toHaveText('Operator');
 

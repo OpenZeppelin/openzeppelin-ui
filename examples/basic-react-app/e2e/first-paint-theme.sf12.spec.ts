@@ -111,8 +111,18 @@ async function arm(page: Page, c: Case): Promise<void> {
 for (const c of cases) {
   test(`SF-12 shell only (${c.name}): the inline script paints ${c.expected}`, async ({ page }) => {
     await arm(page, c);
-    await page.route(/\/src\/main\.tsx/, (route) => route.abort());
+    // Block every script request: the entry is /src/main.tsx under `vite dev` but a hashed
+    // /assets/index-*.js under `vite preview` (CI), so matching one path let CI mount the app
+    // and race this check. The inline theme script is not a request, so it still runs.
+    const blocked: string[] = [];
+    await page.route('**/*', (route) => {
+      if (route.request().resourceType() !== 'script') return route.continue();
+      blocked.push(new URL(route.request().url()).pathname);
+      return route.abort();
+    });
     await page.goto('/', { waitUntil: 'load' });
+    // Sensitivity: the app entry itself was among the blocked requests.
+    expect(blocked.some((p) => /^\/(src\/main\.tsx|assets\/index-[^/]+\.js)$/.test(p))).toBe(true);
     const state = await page.evaluate(() => ({
       cls: document.documentElement.className,
       scheme: document.documentElement.style.colorScheme,

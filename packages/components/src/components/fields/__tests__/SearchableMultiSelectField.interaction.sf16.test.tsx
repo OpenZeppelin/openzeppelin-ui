@@ -223,6 +223,8 @@ describe('INV-14: onOpenChange — once per effective change, strictly alternati
     expect(q.dialog()).toBeNull();
   });
 
+  // Checks call order, not speed. ~1.9 s alone (20 mounts × 8 user-event steps),
+  // and 3-4× that on a loaded machine, so the timeout is explicit instead of the 5 s default.
   it('property: 20 seeded open/close/toggle sequences alternate true,false,… starting true', async () => {
     const rand = seeded(1416);
     for (let run = 0; run < 20; run += 1) {
@@ -245,7 +247,7 @@ describe('INV-14: onOpenChange — once per effective change, strictly alternati
       expect(calls.length % 2 === 1).toBe(q.dialog() !== null);
       unmount();
     }
-  });
+  }, 30_000);
 });
 
 // ── INV-16 (jsdom layer; real Tab / blur timing in Chromium) ──────────────────────────────────

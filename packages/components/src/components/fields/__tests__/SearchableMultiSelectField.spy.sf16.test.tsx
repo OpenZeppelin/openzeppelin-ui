@@ -175,6 +175,8 @@ describe('INV-22: no per-render churn over SF-15 (1,000 items)', () => {
     name: `Country ${String(i).padStart(4, '0')}`,
   }));
 
+  // Checks render counts, not speed. ~1.3 s alone (50 arrow presses and typing over 1,000 items),
+  // and 3-4× that on a loaded machine, so the timeout is explicit instead of the 5 s default.
   it('arrows: no list-model rebuild, no form re-render; typing: no form re-render', async () => {
     const user = setup();
     let hostRenders = 0;
@@ -189,7 +191,7 @@ describe('INV-22: no per-render churn over SF-15 (1,000 items)', () => {
     await user.type(q.search() as HTMLInputElement, '012');
     expect(hostRenders).toBe(renders0);
     expect(q.options().length).toBeGreaterThan(0);
-  });
+  }, 30_000);
 
   it('sensitivity control: a pick does re-render the form host', async () => {
     const user = setup();

@@ -2353,6 +2353,8 @@ describe('INV-28: the virtualizer maps over bodyItems; estimateSize keeps data i
 });
 
 describe('INV-30: no new listeners or observers; SSR is consistent', () => {
+  // Checks observer and listener counts, not speed. ~0.9 s alone (2 × 100 virtualized mounts),
+  // and 3-4× that on a loaded machine, so the timeout is explicit instead of the 5 s default.
   it('100 mount/unmount cycles: observers created = disconnected; listeners equal ungrouped', () => {
     const count = (grouping: DataTableGrouping<KeyRow> | undefined) => {
       const NativeObserver = globalThis.ResizeObserver;
@@ -2399,7 +2401,7 @@ describe('INV-30: no new listeners or observers; SSR is consistent', () => {
     expect(grouped).toEqual(plain);
     expect(grouped.created).toBeGreaterThan(0);
     expect(grouped.winAdd).toBe(grouped.winRemove);
-  });
+  }, 30_000);
 
   it.each([
     { name: 'plain', extra: {} },
