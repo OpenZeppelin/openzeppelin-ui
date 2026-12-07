@@ -1,5 +1,13 @@
 # @openzeppelin/ui-utils
 
+## 4.0.3
+
+### Patch Changes
+
+- [#288](https://github.com/OpenZeppelin/openzeppelin-ui/pull/288) [`e26b1d5`](https://github.com/OpenZeppelin/openzeppelin-ui/commit/e26b1d548b79a806cec11e39e624e45827f0ee0b) Thanks [@pasevin](https://github.com/pasevin)! - `validateSnapshot` (and so `serializeSnapshot` and `deserializeSnapshot`) checks the new `admin` field the same way as `ownership`: when present, its `admin` must be an address or `null`.
+- Updated dependencies [[`e26b1d5`](https://github.com/OpenZeppelin/openzeppelin-ui/commit/e26b1d548b79a806cec11e39e624e45827f0ee0b)]:
+  - @openzeppelin/ui-types@3.7.0
+
 ## 4.0.2
 
 ### Patch Changes
