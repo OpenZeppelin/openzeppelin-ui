@@ -18,7 +18,10 @@ export interface AccessControlCapabilities {
   hasTwoStepOwnable: boolean;
   /** Whether the contract implements AccessControl */
   hasAccessControl: boolean;
-  /** Whether the contract supports two-step admin transfer with expiration (e.g. Stellar AccessControl) */
+  /**
+   * Whether the contract supports two-step admin transfer with expiration (e.g. Stellar AccessControl).
+   * Mutually exclusive with `hasOneStepAdminTransfer`.
+   */
   hasTwoStepAdmin: boolean;
   /** Whether roles can be enumerated directly (vs requiring event reconstruction) */
   hasEnumerableRoles: boolean;
@@ -42,6 +45,76 @@ export interface AccessControlCapabilities {
 
   /** Contract supports changing/rolling back admin transfer delay (e.g., EVM AccessControlDefaultAdminRules) */
   hasAdminDelayManagement?: boolean;
+
+  // === Single-admin contracts (default false when omitted) ===
+
+  /**
+   * Contract is governed by a single admin address, readable with `getAdminInfo`,
+   * without Ownable or role-based access control (e.g., Stellar Asset Contract).
+   *
+   * Support gate: a consumer can treat the contract as supported when `hasAccessControl`,
+   * `hasOwnable` or `hasSingleAdmin` is true, or `labels.contractType` is set.
+   *
+   * Present only when true: adapters omit it otherwise, so stored or serialized capabilities
+   * of existing contracts gain no new key. Exception: a contract with no admin by design (e.g., the native XLM
+   * Stellar Asset Contract) may report it as `false`.
+   */
+  hasSingleAdmin?: boolean;
+
+  /**
+   * `transferAdminRole` replaces the admin immediately: there is no acceptance step
+   * and no expiration (e.g., Stellar Asset Contract `set_admin`).
+   *
+   * Mutually exclusive with `hasTwoStepAdmin`: an adapter must not set both, and must not
+   * set this flag when `getExpirationMetadata(…, 'admin')` reports mode `'required'`.
+   * Consumers should treat either combination as inconsistent and offer no admin transfer.
+   *
+   * Present only when true: adapters omit it otherwise, so stored or serialized capabilities
+   * of existing contracts gain no new key. Exception: a contract with no admin by design (e.g., the native XLM
+   * Stellar Asset Contract) may report it as `false`.
+   */
+  hasOneStepAdminTransfer?: boolean;
+
+  /**
+   * Display text supplied by the adapter for contract kinds the UI has no built-in copy for.
+   * Omitted when the UI's generic wording applies.
+   */
+  labels?: AccessControlLabels;
+}
+
+/**
+ * Adapter-supplied display text for an access control contract.
+ *
+ * Lets the UI present a chain-specific contract kind without chain-specific code.
+ * Values are plain text and shown as given; the UI does not translate or reformat them.
+ *
+ * @example Stellar Asset Contract
+ * ```typescript
+ * {
+ *   contractType: 'Stellar Asset Contract',
+ *   features: ['One-Step Admin Transfer'],
+ *   adminName: 'Asset Admin',
+ *   adminDescription: 'Can mint, clawback, set authorization and replace the admin.',
+ * }
+ * ```
+ */
+export interface AccessControlLabels {
+  /**
+   * Name of the contract kind (e.g., "Stellar Asset Contract").
+   *
+   * Set only for contract kinds the adapter supports: consumers may read its presence as a
+   * support signal, so adapters must leave it unset for contracts they do not recognize.
+   *
+   * Support gate: a consumer can treat the contract as supported when `hasAccessControl`,
+   * `hasOwnable` or `hasSingleAdmin` is true, or `contractType` is set.
+   */
+  contractType?: string;
+  /** Short feature badges to show next to the contract type (e.g., "One-Step Admin Transfer") */
+  features?: string[];
+  /** Display name for the admin (e.g., "Asset Admin"); the UI falls back to its generic "Admin" label */
+  adminName?: string;
+  /** One-sentence description of what the admin can do */
+  adminDescription?: string;
 }
 
 /**
@@ -124,6 +197,14 @@ export interface OwnershipInfo {
 export type AdminState = 'active' | 'pending' | 'expired' | 'renounced';
 
 /**
+ * Kind of address holding the admin role
+ *
+ * - 'account': Controlled by a key pair, so a connected wallet can act as the admin
+ * - 'contract': A smart contract (e.g., a multisig or governor); a wallet cannot sign as it directly
+ */
+export type AdminAddressKind = 'account' | 'contract';
+
+/**
  * Pending admin transfer details for two-step AccessControl contracts
  *
  * Contains information about an initiated but not yet accepted admin transfer.
@@ -148,9 +229,10 @@ export interface PendingAdminTransfer {
 }
 
 /**
- * Admin information for AccessControl contracts
+ * Admin information for AccessControl and single-admin contracts
  *
- * Extended to support two-step admin transfer with pending transfer state.
+ * Extended to support two-step admin transfer with pending transfer state, and contracts
+ * governed by a single admin address (e.g., Stellar Asset Contract).
  *
  * @example Active state (basic)
  * ```typescript
@@ -174,14 +256,31 @@ export interface PendingAdminTransfer {
  * ```typescript
  * { admin: null, state: 'renounced' }
  * ```
+ *
+ * @example No admin by design (e.g., the native XLM Stellar Asset Contract)
+ * ```typescript
+ * { admin: null }
+ * ```
  */
 export interface AdminInfo {
   /** The current admin address, or null if no admin */
   admin: string | null;
-  /** Current admin state (optional for backward compatibility) */
+  /**
+   * Current admin state (optional for backward compatibility).
+   * Omitted when the contract has no admin by design, as opposed to a renounced admin.
+   */
   state?: AdminState;
   /** Pending transfer details (present when state is 'pending') */
   pendingTransfer?: PendingAdminTransfer;
+
+  /**
+   * Whether the admin is an account or a contract.
+   * Omitted when the adapter cannot tell, or when there is no admin.
+   *
+   * When omitted, consumers should not guess the kind from the address format
+   * and should show only generic text about the admin.
+   */
+  adminAddressKind?: AdminAddressKind;
 
   /**
    * Admin transfer delay information (populated by EVM adapter from on-chain defaultAdminDelay).
@@ -290,6 +389,8 @@ export interface AccessSnapshot {
   roles: RoleAssignment[];
   /** Optional ownership information */
   ownership?: OwnershipInfo;
+  /** Optional admin information (e.g., for single-admin or two-step admin contracts) */
+  admin?: AdminInfo;
 }
 
 /**
@@ -520,29 +621,38 @@ export interface AccessControlService {
   ): Promise<OperationResult>;
 
   /**
-   * Get the current admin and admin transfer state of an AccessControl contract
+   * Get the current admin and admin transfer state of an AccessControl or single-admin contract
    *
    * Retrieves the current admin and checks for pending two-step admin transfers.
-   * Only applicable for contracts that support two-step admin transfer
-   * (check `hasTwoStepAdmin` capability).
+   * Only applicable for contracts that support two-step admin transfer or have a
+   * single admin (check the `hasTwoStepAdmin` or `hasSingleAdmin` capability). May also be
+   * called when `labels.contractType` is set, since a contract with no admin by design
+   * may report `hasSingleAdmin` as `false`.
+   *
+   * For a contract with no admin by design (e.g., the native XLM Stellar Asset Contract),
+   * resolves to `{ admin: null }` with no `state` and does not throw.
    *
    * @param contractAddress The contract address
-   * @returns Promise resolving to admin information with state
+   * @returns Promise resolving to admin information; `state` is omitted when the contract
+   *   has no admin by design
    */
   getAdminInfo?(contractAddress: string): Promise<AdminInfo>;
 
   /**
-   * Initiate an admin role transfer (two-step transfer)
+   * Initiate an admin role transfer
    *
    * For two-step AccessControl contracts, this initiates a transfer that must be
-   * accepted by the pending admin before the expiration ledger. Only applicable
-   * for contracts that support two-step admin transfer (check `hasTwoStepAdmin` capability).
+   * accepted by the pending admin before the expiration ledger. When
+   * `hasOneStepAdminTransfer` is true, the new admin takes over as soon as the
+   * transaction lands. Only applicable for contracts that support admin transfer
+   * (check the `hasTwoStepAdmin` or `hasOneStepAdminTransfer` capability).
    *
    * @param contractAddress The contract address
    * @param newAdmin The new admin address
    * @param expirationBlock The block/ledger number by which the transfer must be accepted.
-   *   Required for chains with expiration (e.g., Stellar). Optional for EVM
-   *   (the contract's built-in delay determines the accept schedule).
+   *   Required for two-step transfer on chains with expiration (e.g., Stellar AccessControl).
+   *   Optional for EVM (the contract's built-in delay determines the accept schedule).
+   *   Ignored for one-step transfer (`hasOneStepAdminTransfer`): pass `undefined`.
    * @param executionConfig Execution configuration specifying method (eoa, relayer, etc.)
    * @param onStatusChange Optional callback for status updates
    * @param runtimeApiKey Optional session-only API key for methods like Relayer
