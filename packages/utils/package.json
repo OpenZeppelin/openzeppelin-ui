@@ -1,6 +1,6 @@
 {
   "name": "@openzeppelin/ui-utils",
-  "version": "4.0.2",
+  "version": "4.0.3",
   "private": false,
   "description": "Shared, framework-agnostic utility functions for the OpenZeppelin UI ecosystem.",
   "type": "module",

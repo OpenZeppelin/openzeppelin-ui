@@ -56,8 +56,8 @@ one set. Install them at these versions:
 
 | Package                                                | Version  | Requires from this set                              |
 | ------------------------------------------------------ | -------- | --------------------------------------------------- |
-| [`@openzeppelin/ui-types`](./packages/types)           | `3.6.0`  | —                                                   |
-| [`@openzeppelin/ui-utils`](./packages/utils)           | `4.0.2`  | `ui-types`                                          |
+| [`@openzeppelin/ui-types`](./packages/types)           | `3.7.0`  | —                                                   |
+| [`@openzeppelin/ui-utils`](./packages/utils)           | `4.0.3`  | `ui-types`                                          |
 | [`@openzeppelin/ui-components`](./packages/components) | `3.14.0` | `ui-types`, `ui-utils`                              |
 | [`@openzeppelin/ui-storage`](./packages/storage)       | `1.2.5`  | `ui-types`, `ui-utils`                              |
 | [`@openzeppelin/ui-react`](./packages/react)           | `3.3.2`  | `ui-components`, `ui-types`, `ui-utils`             |
