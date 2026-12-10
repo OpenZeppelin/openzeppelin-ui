@@ -4,8 +4,9 @@
  * Since 3.14.0 the popover was exactly the trigger's width, so in a narrow trigger a row with
  * two chips (network type + a disabled label such as "Self-host required") squeezed the
  * network name to one letter. The popover is now at least the trigger's width (and 240px)
- * but grows to fit its rows, capped by the viewport. Names show in full; only a really long
- * name gets an ellipsis. Chips never shrink or wrap.
+ * but grows to fit its rows, up to the wider of the trigger and 28rem and never past the
+ * viewport. Names show in full; a name gets an ellipsis only once the popover is at its cap.
+ * Chips never shrink or wrap.
  */
 import '../../__tests__/kit-styles.browser.css';
 
@@ -91,9 +92,26 @@ const nameSpan = (option: HTMLElement): HTMLElement =>
 const chipsOf = (option: HTMLElement): HTMLElement[] =>
   Array.from(option.querySelectorAll<HTMLElement>('span.truncate ~ span'));
 
+/**
+ * Opens the popover and waits until it is measurable: Radix has placed it below the trigger
+ * (until then it parks it off-screen) and the zoom-in animation, which scales it, is over.
+ */
 async function open(): Promise<void> {
   await userEvent.click(trigger());
-  await expect.poll(() => content()?.getBoundingClientRect().width ?? 0).toBeGreaterThan(0);
+  await expect
+    .poll(() => {
+      const popover = content();
+      return (
+        popover !== null &&
+        popover.getBoundingClientRect().top >= trigger().getBoundingClientRect().bottom
+      );
+    })
+    .toBe(true);
+  await Promise.all(
+    content()
+      .getAnimations()
+      .map((animation) => animation.finished)
+  );
 }
 
 /** Text fits its box: not cut, not ellipsised. */
@@ -170,6 +188,20 @@ describe('NetworkSelector popover width (#291)', () => {
     const triggerWidth = trigger().getBoundingClientRect().width;
     expect(content().getBoundingClientRect().width).toBeCloseTo(triggerWidth, 0);
     TWO_CHIP_NETS.forEach((net) => expectNotClipped(nameSpan(optionFor(net.name))));
+  });
+
+  it('wide trigger: a long name that fits shows in full', async () => {
+    const name = 'Polygon zkEVM Cardona Testnet Archive Node';
+    const nets: Net[] = [...TWO_CHIP_NETS, { id: 'zk', name, type: 'testnet', off: SELF_HOST }];
+    render(<Selector networks={nets} width={700} />);
+    await open();
+
+    const triggerWidth = trigger().getBoundingClientRect().width;
+    expect(content().getBoundingClientRect().width).toBeCloseTo(triggerWidth, 0);
+    const longName = nameSpan(optionFor(name));
+    expectNotClipped(longName);
+    expect(longName.getBoundingClientRect().width).toBeGreaterThan(256);
+    chipsOf(optionFor(name)).forEach(expectChipIntact);
   });
 
   it('tiny trigger: the popover is still at least 240px wide', async () => {
