@@ -1,4 +1,4 @@
-import { FileText, Home, Menu, Settings, Users } from 'lucide-react';
+import { Coins, FileText, Home, Menu, Settings, Users } from 'lucide-react';
 import { useState, type ReactElement } from 'react';
 
 import {
@@ -11,6 +11,11 @@ import {
 } from '@openzeppelin/ui-components';
 
 import { DemoSection } from './DemoSection';
+
+const BADGE_PLACEMENTS = [
+  { placement: 'inline', title: 'Inline (default)' },
+  { placement: 'below', title: 'Below' },
+] as const;
 
 /**
  * Demonstrates Sidebar, Header, and Footer components for building app layouts.
@@ -56,6 +61,13 @@ function AppLayout() {
             onClick={() => setActiveItem('dashboard')}
           >
             Dashboard
+          </SidebarButton>
+          <SidebarButton
+            icon={<Users className="size-4" />}
+            badge="Coming Soon"
+            badgePlacement="below"
+          >
+            Open Accounts
           </SidebarButton>
         </SidebarSection>
 
@@ -277,6 +289,59 @@ function AppLayout() {
           <SidebarButton size="small" isSelected>
             Small Selected
           </SidebarButton>
+        </div>
+      </div>
+
+      {/* Sidebar Button badge placement */}
+      <div className="space-y-4">
+        <h3 className="text-lg font-medium">Badge placement</h3>
+        <p className="text-muted-foreground text-sm">
+          By default a badge sits at the right of the row and a long label truncates. Pass{' '}
+          <code>badgePlacement=&quot;below&quot;</code> to put the badge on its own line under the
+          label, so the label keeps the full row width. Both panels are 289px wide, the default
+          SidebarLayout width.
+        </p>
+        <div className="flex flex-wrap gap-4">
+          {BADGE_PLACEMENTS.map(({ placement, title }) => (
+            <div
+              key={placement}
+              data-testid={`sidebar-badge-placement-${placement}`}
+              className="bg-sidebar shrink-0 rounded-lg border px-8 py-4"
+              style={{ width: 289 }}
+            >
+              <SidebarSection title={title}>
+                <nav className="flex flex-col gap-1">
+                  <SidebarButton
+                    icon={<Coins className="size-4" />}
+                    badge="Coming Soon"
+                    badgePlacement={placement}
+                  >
+                    Create Asset Token
+                  </SidebarButton>
+                  <SidebarButton
+                    icon={<Users className="size-4" />}
+                    badge="Coming Soon"
+                    badgePlacement={placement}
+                  >
+                    Open Accounts
+                  </SidebarButton>
+                  <SidebarButton
+                    icon={<FileText className="size-4" />}
+                    badge="Beta"
+                    badgePlacement={placement}
+                    trailing={
+                      <span aria-hidden="true" className="bg-primary size-2 rounded-full" />
+                    }
+                  >
+                    Reports
+                  </SidebarButton>
+                  <SidebarButton icon={<Home className="size-4" />} badgePlacement={placement}>
+                    Dashboard
+                  </SidebarButton>
+                </nav>
+              </SidebarSection>
+            </div>
+          ))}
         </div>
       </div>
 
