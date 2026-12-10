@@ -112,6 +112,11 @@ export interface SearchableSelectCoreProps<T> {
    */
   readonly slotPrefix?: string;
   /**
+   * Extra classes for the popover content, merged after the core's own, so a wrapper can
+   * replace its sizing. Default: none (the popover is the trigger's width, at least 240px).
+   */
+  readonly contentClassName?: string;
+  /**
    * Called once per change of the effective open state. User
    * acts report synchronously in their event, before the popover moves focus;
    * a `disabled`- or `readOnly`-forced close reports from a layout effect. Never on mount or unmount.
@@ -158,6 +163,7 @@ export function SearchableSelectCore<T>({
   disabled = false,
   readOnly = false,
   slotPrefix = 'searchable-multi-select',
+  contentClassName,
   onOpenChange,
 }: SearchableSelectCoreProps<T>): React.ReactElement {
   const [openState, setOpenState] = React.useState(false);
@@ -350,7 +356,7 @@ export function SearchableSelectCore<T>({
       <PopoverContent
         align="start"
         data-slot={`${slotPrefix}-content`}
-        className="w-[var(--radix-popover-trigger-width)] min-w-[240px] p-0"
+        className={cn('w-[var(--radix-popover-trigger-width)] min-w-[240px] p-0', contentClassName)}
         {...listName}
         onOpenAutoFocus={(event) => {
           // Focus the search box directly rather than the first tabbable node.
