@@ -43,10 +43,19 @@ const defaultFormatSelectionSummary = (count: number): string => `${count} selec
 const UNGROUPED_KEY = 'All';
 const groupAsAll = (): string => UNGROUPED_KEY;
 
+// Chips never shrink or wrap: when a row is short of room, the name gives way, not a chip.
 const TYPE_CHIP_CLASS =
-  'shrink-0 rounded-sm bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase text-muted-foreground';
+  'shrink-0 whitespace-nowrap rounded-sm bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase text-muted-foreground';
 const DISABLED_PILL_CLASS =
-  'shrink-0 rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground';
+  'shrink-0 whitespace-nowrap rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground';
+/**
+ * Popover sizing. At least the trigger's width (and 240px), but grows to fit its widest row,
+ * so two chips never squeeze a name in a narrow trigger (#291). Grows up to the wider of the
+ * trigger and 28rem, never past the viewport; it shifts left when it would run off the edge.
+ * Names use all the width and get an ellipsis only once the popover is at its cap.
+ */
+const CONTENT_CLASS =
+  'w-max min-w-[max(var(--radix-popover-trigger-width),240px)] max-w-[min(calc(100vw-2rem),max(var(--radix-popover-trigger-width),28rem))]';
 const CHEVRON_CLASS = 'ml-2 h-4 w-4 shrink-0 opacity-50';
 
 interface NetworkSelectorBaseProps<T> {
@@ -337,6 +346,7 @@ export function NetworkSelector<T>({
       listName={listName}
       // Its own slot names, so CSS or tests aimed at SearchableMultiSelect don't hit it.
       slotPrefix="network-selector"
+      contentClassName={CONTENT_CLASS}
     />
   );
 }
