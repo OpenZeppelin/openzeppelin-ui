@@ -58,6 +58,12 @@ overrides:
   # cannot use it. jayson 5 drops stream-json; its browser client, the only part web3.js
   # imports, is unchanged apart from the default request-id generator.
   'jayson@<5.1.0': ^5.1.0
+  # css-what is fixed only in 8.1.0; @vanilla-extract/css (pinned exactly by RainbowKit in
+  # the example app) declares ^6.1.0. 7.0.0 re-released 6.2.0 and 8.0.0 went ESM-only, but
+  # vanilla-extract imports only `parse` and reads the token `type`/`name`/`value` fields,
+  # which 8.x keeps unchanged. Vite bundles the ESM build for the browser, and its CJS
+  # build's require() works on Node >=22.12 through require(esm) (engines: >=22.13.0).
+  '@vanilla-extract/css>css-what': 8.1.0
 supportedArchitectures:
   os:
     - current
