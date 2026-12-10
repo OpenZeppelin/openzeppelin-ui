@@ -1,5 +1,11 @@
 # @openzeppelin/ui-components
 
+## 3.14.1
+
+### Patch Changes
+
+- [#293](https://github.com/OpenZeppelin/openzeppelin-ui/pull/293) [`e2ec418`](https://github.com/OpenZeppelin/openzeppelin-ui/commit/e2ec418665c5b819bf3fde0c60357b5a00faf95e) Thanks [@pasevin](https://github.com/pasevin)! - `NetworkSelector`: the popover grows to fit its rows again, so a row with two chips (network type and a label such as "Self-host required") no longer cuts the network name down to a single letter in a narrow trigger. The popover stays at least as wide as the trigger (and 240px) and grows up to the wider of the trigger and 28rem, never past the viewport. Names use the full width and get an ellipsis only once the popover is at that cap. Chips stay whole on one line. Fixes [#291](https://github.com/OpenZeppelin/openzeppelin-ui/issues/291).
+
 ## 3.14.0
 
 ### Minor Changes
