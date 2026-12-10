@@ -73,7 +73,8 @@ function BadgeBelowContent({
         className={cn(
           // text-left: a <button> centres its text, and the label cell spans the full column.
           'grid min-w-0 flex-1 items-center gap-x-2 gap-y-0.5 text-left',
-          hasIcon ? 'grid-cols-[auto_minmax(0,1fr)]' : 'grid-cols-[minmax(0,1fr)]'
+          // No Tailwind token for an auto-width icon column next to a shrinkable 1fr column.
+          hasIcon ? 'grid-cols-[auto_minmax(0,1fr)]' : 'grid-cols-1'
         )}
       >
         {hasIcon && <span className="flex items-center">{icon}</span>}

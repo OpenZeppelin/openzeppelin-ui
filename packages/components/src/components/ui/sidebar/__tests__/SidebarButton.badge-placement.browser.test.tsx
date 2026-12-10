@@ -1,10 +1,11 @@
 /**
  * SidebarButton `badgePlacement` in a real layout (Chromium, the kit's real stylesheet), issue #282.
  *
- * Since 3.10 a badge sits inline at the right of the row, so in the default 289px SidebarLayout a
- * label such as "Open Accounts" next to a "Coming Soon" badge truncates. With
+ * Since 3.14.0 (#264) a badge sits inline at the right of the row, so in the default 289px
+ * SidebarLayout a label such as "Open Accounts" next to a "Coming Soon" badge truncates. With
  * `badgePlacement="below"` the badge moves under the label, the label gets the full row width and
- * shows on one line in full, and the badge lines up with the label text.
+ * shows on one line in full, and the badge lines up with the label text. A label too long even
+ * for the full row still truncates, with the badge under it and the trailing slot at the edge.
  */
 import '../../../../__tests__/kit-styles.browser.css';
 
@@ -18,7 +19,9 @@ import { SidebarLayout } from '../SidebarLayout';
 import { SidebarSection } from '../SidebarSection';
 
 const BADGE = 'Coming Soon';
-const LABELS = ['Create EVM RWA', 'Open Accounts'] as const;
+// The labels from the issue, with its chain-specific one swapped for a neutral one of the same length.
+const LABELS = ['Create RWA Set', 'Open Accounts'] as const;
+const LONG = 'A very long tool label that does not fit the sidebar even on its own line';
 
 const Icon = (): React.ReactElement => <svg aria-hidden="true" width="16" height="16" />;
 
@@ -44,6 +47,16 @@ function Sidebar({
           trailing={<span data-testid="dot" style={{ width: 8, height: 8, display: 'block' }} />}
         >
           Reports
+        </SidebarButton>
+        <SidebarButton
+          icon={<Icon />}
+          badge={BADGE}
+          badgePlacement={placement}
+          trailing={
+            <span data-testid="long-dot" style={{ width: 8, height: 8, display: 'block' }} />
+          }
+        >
+          {LONG}
         </SidebarButton>
       </nav>
     </SidebarSection>
@@ -98,9 +111,20 @@ function lineCount(el: HTMLElement): number {
   return Math.round(content / parseFloat(style.lineHeight));
 }
 
+/** Right edge of the row's content box (inside its padding). */
+function contentRight(row: HTMLElement): number {
+  return row.getBoundingClientRect().right - parseFloat(getComputedStyle(row).paddingRight);
+}
+
+/** Label in full on one line, with the badge under it (see `expectBadgeUnderLabel`). */
 function expectBadgeBelow(row: HTMLElement, label: string): void {
+  expect(isClipped(partsOf(row, label).label), `"${label}" is truncated`).toBe(false);
+  expectBadgeUnderLabel(row, label);
+}
+
+/** One-line label and badge; the badge under the label text, aligned with it, inside the row. */
+function expectBadgeUnderLabel(row: HTMLElement, label: string): void {
   const parts = partsOf(row, label);
-  expect(isClipped(parts.label), `"${label}" is truncated`).toBe(false);
   expect(lineCount(parts.label), `"${label}" wraps`).toBe(1);
   expect(isClipped(parts.badge), 'badge is clipped').toBe(false);
   expect(lineCount(parts.badge), 'badge wraps').toBe(1);
@@ -143,11 +167,9 @@ describe('SidebarButton badgePlacement in a 289px SidebarLayout (#282)', () => {
     render(<Sidebar placement="below" />);
     const row = rowFor('Open Accounts');
     const { label, badge } = partsOf(row, 'Open Accounts');
-    const style = getComputedStyle(row);
-    const contentRight = row.getBoundingClientRect().right - parseFloat(style.paddingRight);
     // The label column reaches the row's content edge; the badge does not share its line.
     const labelColumn = label.parentElement?.getBoundingClientRect();
-    expect(labelColumn?.right).toBeCloseTo(contentRight, 0);
+    expect(labelColumn?.right).toBeCloseTo(contentRight(row), 0);
     expect(badge.getBoundingClientRect().top).toBeGreaterThanOrEqual(
       label.getBoundingClientRect().bottom
     );
@@ -158,22 +180,39 @@ describe('SidebarButton badgePlacement in a 289px SidebarLayout (#282)', () => {
     const row = rowFor('Reports');
     expectBadgeBelow(row, 'Reports');
     const dot = row.querySelector<HTMLElement>('[data-testid="dot"]') as HTMLElement;
-    const style = getComputedStyle(row);
-    const contentRight = row.getBoundingClientRect().right - parseFloat(style.paddingRight);
-    expect(dot.getBoundingClientRect().right).toBeCloseTo(contentRight, 0);
+    expect(dot.getBoundingClientRect().right).toBeCloseTo(contentRight(row), 0);
   });
 
-  it('inline (default) is unchanged: the badge shares the label line and the label truncates', () => {
-    render(<Sidebar />);
-    const row = rowFor('Open Accounts');
-    const { label, badge } = partsOf(row, 'Open Accounts');
-    const labelBox = label.getBoundingClientRect();
-    const badgeBox = badge.getBoundingClientRect();
-    expect(badgeBox.left).toBeGreaterThan(labelBox.right);
-    expect(badgeBox.top).toBeLessThan(labelBox.bottom);
+  it('below with a label too long for the row: ellipsis, badge still under it, trailing at the edge', () => {
+    render(<Sidebar placement="below" />);
+    const row = rowFor(LONG);
+    const { label } = partsOf(row, LONG);
     expect(isClipped(label)).toBe(true);
     expect(getComputedStyle(label).textOverflow).toBe('ellipsis');
+    expectBadgeUnderLabel(row, LONG);
+
+    const dot = row.querySelector<HTMLElement>('[data-testid="long-dot"]') as HTMLElement;
+    const dotBox = dot.getBoundingClientRect();
+    expect(dotBox.right).toBeCloseTo(contentRight(row), 0);
+    // The truncated label stops before the trailing slot instead of running under it.
+    expect(label.getBoundingClientRect().right).toBeLessThanOrEqual(dotBox.left);
+    expect(row.scrollWidth).toBeLessThanOrEqual(row.clientWidth);
   });
+
+  it.each(LABELS)(
+    'inline (default) is unchanged: "%s" shares its line with the badge and truncates',
+    (text) => {
+      render(<Sidebar />);
+      const row = rowFor(text);
+      const { label, badge } = partsOf(row, text);
+      const labelBox = label.getBoundingClientRect();
+      const badgeBox = badge.getBoundingClientRect();
+      expect(badgeBox.left).toBeGreaterThan(labelBox.right);
+      expect(badgeBox.top).toBeLessThan(labelBox.bottom);
+      expect(isClipped(label)).toBe(true);
+      expect(getComputedStyle(label).textOverflow).toBe('ellipsis');
+    }
+  );
 
   it('below in the mobile drawer (390px): labels stay whole and the badge sits under them', async () => {
     await page.viewport(390, 844);
