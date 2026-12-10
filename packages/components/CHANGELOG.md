@@ -1,5 +1,11 @@
 # @openzeppelin/ui-components
 
+## 3.15.0
+
+### Minor Changes
+
+- [#297](https://github.com/OpenZeppelin/openzeppelin-ui/pull/297) [`0a1ba51`](https://github.com/OpenZeppelin/openzeppelin-ui/commit/0a1ba5199365ec7d996e2194127a469552147ae1) Thanks [@pasevin](https://github.com/pasevin)! - `SidebarButton`: new optional `badgePlacement` prop, `'inline'` (default) or `'below'`. With `'below'` the badge sits on its own line under the label, aligned with the label text, and the label keeps the full row width. A label such as "Open Accounts" next to a "Coming Soon" badge then shows in full in a 289px sidebar instead of truncating. This is close to how badges looked before 3.14.0. A `trailing` element stays at the right edge of the row, and a row without a badge looks the same in both placements. The accessible name and `aria-current` are unchanged. Also exports the `SidebarBadgePlacement` type. Resolves [#282](https://github.com/OpenZeppelin/openzeppelin-ui/issues/282): by decision the default stays inline, so existing sidebars look the same, and the mobile drawer keeps the `bg-sidebar` token. `badgePlacement="below"` is the opt-in for the earlier badge layout.
+
 ## 3.14.1
 
 ### Patch Changes
