@@ -119,18 +119,29 @@ describe('INV-25 / INV-36: selection sites, and the kit never focuses the input'
 });
 
 describe('INV-31: two effects, no timers or listeners', () => {
-  it('exactly one useEffect and one useLayoutEffect; neither sets local state', () => {
+  it('one useEffect and two useLayoutEffects; only the focus resume sets local state', () => {
     const code = source(GROUPED_INPUT);
     expect(count(code, /\buseEffect\(/g)).toBe(1);
-    expect(count(code, /\buseLayoutEffect\(/g)).toBe(1);
+    expect(count(code, /\buseLayoutEffect\(/g)).toBe(2);
     expect(code).not.toMatch(
       /useInsertionEffect|useMemo|useCallback|useReducer|useSyncExternalStore/
     );
+    // The normalising effect and the selection effect come first and set no state.
     for (const hook of ['useEffect(', 'useLayoutEffect(']) {
       const start = code.indexOf(hook);
       const body = code.slice(start, code.indexOf('});', start));
       expect(body, hook).not.toMatch(/setState/);
     }
+    // The second layout effect only resumes a session the input still has focus for.
+    const resumeStart = code.indexOf('useLayoutEffect(', code.indexOf('useLayoutEffect(') + 1);
+    const resume = code.slice(
+      resumeStart,
+      code.indexOf('}, [editable, current.focused]);', resumeStart)
+    );
+    expect(resume.length).toBeGreaterThan(0);
+    expect(resume).toMatch(/ownerDocument\.activeElement === el/);
+    expect(resume).toMatch(/!current\.focused/);
+    expect(count(resume, /setState\(/g)).toBe(1);
   });
 
   it('the normalising effect has no dependency list, so it re-checks after every commit', () => {

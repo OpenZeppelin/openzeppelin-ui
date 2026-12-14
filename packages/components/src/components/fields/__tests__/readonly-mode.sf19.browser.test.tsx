@@ -14,6 +14,7 @@ import { cdp, userEvent } from 'vitest/browser';
 import React, { useState } from 'react';
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../../ui/dialog';
+import { AmountField } from '../AmountField';
 import { DateTimeField } from '../DateTimeField';
 import { PasswordField } from '../PasswordField';
 import { TextField } from '../TextField';
@@ -219,9 +220,31 @@ describe('INV-29: focus, caret and selection survive the switch', () => {
       const m = mountField(spec, { readOnly: false });
       await userEvent.click(m.control());
       m.set({ readOnly: true });
-      expect(document.activeElement).toBe(document.body);
+      // Chromium moves focus off a newly disabled control at its next rendering step.
+      await expect.poll(() => document.activeElement).toBe(document.body);
     }
   );
+
+  // That late blur reaches React while the field is already locked, so blur-time
+  // formatting must not rewrite it. Sensitivity: the same blur formats an editable field.
+  it('AmountField: a field locked while focused keeps the text as typed', async () => {
+    const run = async (lock: boolean): Promise<string> => {
+      const m = mountField(fieldSpec('AmountField'), { readOnly: false, value: '' }, (p) => (
+        <AmountField {...p} decimals={2} />
+      ));
+      await userEvent.click(m.control());
+      await userEvent.keyboard('7.5');
+      if (lock) m.set({ readOnly: true });
+      else m.control().blur();
+      await expect.poll(() => document.activeElement).toBe(document.body);
+      const shown = m.control().value;
+      expect(m.api().getValues('v')).toBe(shown);
+      m.unmount();
+      return shown;
+    };
+    expect(await run(true)).toBe('7.5');
+    expect(await run(false)).toBe('7.50');
+  });
 
   it('PasswordField: a focused toggle keeps focus across the switch', async () => {
     const m = mountField(fieldSpec('PasswordField'), EDITABLE_OPTED_IN, (p) => (

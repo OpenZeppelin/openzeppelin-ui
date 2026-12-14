@@ -732,31 +732,30 @@ describe('INV-22: editability and flag changes at runtime follow the same write 
   it.each([
     ['read-only', READONLY],
     ['disabled', DISABLED],
-  ])('becoming %s writes nothing; a focused field shows grouped at once', async (label, locked) => {
-    const m = mount({ formProps: seeded('') });
-    focus(m.input());
-    fireEvent.change(m.input(), { target: { value: '1234567' } });
-    await settle();
-    const writes = m.handle.writes.length;
-    expect(m.input().value).toBe('1234567');
-    m.set({ options: locked });
-    await settle();
-    expect(m.handle.writes.length).toBe(writes);
-    expect(m.input().value).toBe('1,234,567');
-    expect(m.api().getValues('amount')).toBe('1234567');
-    // Back to editable: nothing to normalise, so still no write.
-    m.set({ options: GROUPED });
-    await settle();
-    expect(m.handle.writes.length).toBe(writes);
-    if (label === 'read-only') {
-      // Still the same focus session, so the plain text shows again.
+  ])(
+    'becoming %s writes nothing; a focused field shows grouped at once',
+    async (_label, locked) => {
+      const m = mount({ formProps: seeded('') });
+      focus(m.input());
+      fireEvent.change(m.input(), { target: { value: '1234567' } });
+      await settle();
+      const writes = m.handle.writes.length;
+      expect(m.input().value).toBe('1234567');
+      m.set({ options: locked });
+      await settle();
+      expect(m.handle.writes.length).toBe(writes);
+      expect(m.input().value).toBe('1,234,567');
+      expect(m.api().getValues('amount')).toBe('1234567');
+      // Back to editable: nothing to normalise, so still no write.
+      m.set({ options: GROUPED });
+      await settle();
+      expect(m.handle.writes.length).toBe(writes);
+      // Focus never left the input (jsdom keeps it on a disabled control, as a browser does
+      // until its next rendering step), so the same session shows the plain text again.
       expect(document.activeElement).toBe(m.input());
       expect(m.input().value).toBe('1234567');
-    } else {
-      // Disabling ended the edit session, so the field is back to the unfocused form.
-      expect(m.input().value).toBe('1,234,567');
     }
-  });
+  );
 
   const PLAIN_EXACT: AmountFieldOptions = { ...GROUPED, groupedDisplay: false };
   const NO_GROUPING: AmountFieldOptions = { ...GROUPED, allowGrouping: false };

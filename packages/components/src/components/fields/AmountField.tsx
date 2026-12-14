@@ -439,7 +439,9 @@ export function AmountField<TFieldValues extends FieldValues = FieldValues>(
                       // Format on blur, never in readonly mode; blur still marks touched.
                       // An unchanged result is still written, which keeps validation timing as
                       // it was. `null` (non-plain text, unusable decimals) writes nothing.
-                      if (!ro.isFocusableReadOnly) {
+                      // A field disabled while focused gets its blur a frame later, once it
+                      // is locked, and a locked field never rewrites its value.
+                      if (!ro.isFocusableReadOnly && !e.currentTarget.disabled) {
                         const formatted = formatAmountText(e.target.value, decimals);
                         if (formatted !== null) field.onChange(formatted);
                       }

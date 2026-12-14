@@ -465,8 +465,8 @@ describe('INV-5: the amount on screen and the form value are the same digits at 
   });
 });
 
-describe('INV-15: local state is consistent, and focused is never stuck on a control that cannot be focused', () => {
-  it('typed commas, disabled while focused, re-enabled, focused again: the text is plain', () => {
+describe('INV-15: local state is consistent, and the plain text shows only while the input has focus', () => {
+  it('typed commas, disabled while focused, focus moved off, re-enabled, focused again: the text is plain', () => {
     const m = mount({ formProps: seeded('') });
     focus(m.input());
     type(m.input(), '1,000');
@@ -474,12 +474,12 @@ describe('INV-15: local state is consistent, and focused is never stuck on a con
     m.set({ options: DISABLED });
     expect(m.input().disabled).toBe(true);
     expect(m.input().value).toBe('1,000'); // grouped form of 1000
+    // A browser moves focus off a control that became disabled at its next rendering
+    // step; jsdom never does, so move it by hand. The Chromium suite does this for real.
+    focusElsewhere();
     m.set({ options: GROUPED });
     // Not stuck in the plain form: an unfocused field shows grouped.
     expect(m.input().value).toBe('1,000');
-    // A browser drops focus from a control that becomes disabled; jsdom keeps it as the
-    // active element, so move focus away by hand. The Chromium suite does this for real.
-    focusElsewhere();
     focus(m.input());
     expect(m.input().value).toBe('1000');
     expect(m.handle.changeWrites).toEqual(['1000']);
@@ -490,8 +490,21 @@ describe('INV-15: local state is consistent, and focused is never stuck on a con
     focus(m.input());
     expect(m.input().value).toBe('250000.00');
     m.set({ options: DISABLED });
+    expect(m.input().value).toBe('250,000.00');
+    focusElsewhere(); // the browser's focus fixup, not the user's
     m.set({ options: GROUPED });
     expect(m.input().value).toBe('250,000.00');
+    expect(m.handle.writes).toEqual([]);
+  });
+
+  it('re-enabled while the input still has focus: the same edit session shows the plain text', () => {
+    const m = mount({ formProps: seeded('250000.00') });
+    focus(m.input());
+    m.set({ options: DISABLED });
+    expect(m.input().value).toBe('250,000.00');
+    m.set({ options: GROUPED });
+    expect(document.activeElement).toBe(m.input());
+    expect(m.input().value).toBe('250000.00');
     expect(m.handle.writes).toEqual([]);
   });
 

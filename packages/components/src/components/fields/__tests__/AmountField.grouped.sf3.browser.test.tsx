@@ -601,6 +601,9 @@ describe('INV-15: a field disabled while focused does not stay in the plain form
     m.set({ options: DISABLED });
     expect(m.input.disabled).toBe(true);
     expect(m.input.value).toBe('1,000'); // the grouped form of 1000
+    // The browser moves focus off a control that turned disabled at its next rendering
+    // step (the HTML focus fixup rule), not synchronously.
+    await expect.poll(() => document.activeElement).toBe(document.body);
     m.set({ options: GROUPED });
     expect(m.input.disabled).toBe(false);
     expect(m.input.value).toBe('1,000');
@@ -614,6 +617,21 @@ describe('INV-15: a field disabled while focused does not stay in the plain form
     expect(m.input.value).toBe('1000');
     expect(selection(m.input)).toEqual([0, 4]);
     expect(m.handle.changeWrites).toEqual(['1', '1,', '1,0', '1,00', '1000']);
+  });
+
+  it('disabled and re-enabled before the next frame: the field keeps focus, so it shows plain and edits plain', async () => {
+    const m = mount({ formProps: seeded('') });
+    await userEvent.click(m.input);
+    await userEvent.keyboard('1000');
+    m.set({ options: DISABLED });
+    expect(m.input.value).toBe('1,000');
+    m.set({ options: GROUPED });
+    // No rendering step ran while it was disabled, so the browser never moved focus.
+    expect(document.activeElement).toBe(m.input);
+    expect(m.input.value).toBe('1000');
+    await userEvent.keyboard('{End}5');
+    expect(m.input.value).toBe('10005');
+    expect(m.api().getValues('amount')).toBe('10005');
   });
 });
 
