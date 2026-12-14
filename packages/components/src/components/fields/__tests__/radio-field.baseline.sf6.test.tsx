@@ -187,6 +187,19 @@ const applyCardLedger = (html: string): string =>
  */
 const dropRadixRequired = (html: string): string => html.split(' required=""').join('');
 
+/**
+ * Radix radio-group 1.5 serialises its hidden bubble input with `tabindex` before `style`
+ * and the style properties in a new order. Same attributes, same values; not a kit edit.
+ */
+const RADIX_BUBBLE_STYLE =
+  'position: absolute; pointer-events: none; opacity: 0; margin: 0px; transform: translateX(-100%); width: 0px; height: 0px;';
+const RADIX_BUBBLE_STYLE_AT_BASELINE =
+  'transform: translateX(-100%); position: absolute; pointer-events: none; opacity: 0; margin: 0px; width: 0px; height: 0px;';
+const applyRadixBubbleOrder = (html: string): string =>
+  html
+    .split(`style="${RADIX_BUBBLE_STYLE_AT_BASELINE}" tabindex="-1"`)
+    .join(`tabindex="-1" style="${RADIX_BUBBLE_STYLE}"`);
+
 function exportsNow(): Fixture['exports'] {
   return {
     radioField: Object.keys(radioFieldModule).sort(),
@@ -254,7 +267,12 @@ if (RECORD) {
       async (key, opts) => {
         const now = await captureField(opts);
         const before = fixture.cardField[key];
-        expect(now.html).toBe(dropRadixRequired(applyCardLedger(before.html)));
+        expect(now.html).toBe(
+          applyRadixBubbleOrder(dropRadixRequired(applyCardLedger(before.html)))
+        );
+        // The reorder actually applied: the fixture has the old order, the render the new one.
+        expect(before.html).toContain(RADIX_BUBBLE_STYLE_AT_BASELINE);
+        expect(now.html).toContain(RADIX_BUBBLE_STYLE);
         expect(now.checked).toEqual(before.checked);
         expect(now.payload).toEqual(before.payload);
         expect(now.html).toContain('flex-col');

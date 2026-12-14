@@ -44,6 +44,32 @@ function normalise(html: string): string {
   return out.split('\u0000').join('');
 }
 
+/**
+ * Sort each element's attributes and each inline style's declarations. Radix releases reorder
+ * both without changing a value (popover 1.3 moved `aria-labelledby` and `pointer-events`), and
+ * order carries no meaning to the browser or assistive tech.
+ */
+function canonicalOrder(html: string): string {
+  const { body } = new DOMParser().parseFromString(html, 'text/html');
+  for (const el of [body, ...body.querySelectorAll('*')]) {
+    const attrs = el.getAttributeNames().map((n) => [n, el.getAttribute(n) ?? ''] as const);
+    for (const [n] of attrs) el.removeAttribute(n);
+    for (const [n, v] of attrs.sort(([a], [b]) => a.localeCompare(b))) {
+      const value =
+        n === 'style'
+          ? v
+              .split(';')
+              .map((d) => d.trim())
+              .filter(Boolean)
+              .sort()
+              .join('; ')
+          : v;
+      el.setAttribute(n, value);
+    }
+  }
+  return body.outerHTML;
+}
+
 function snapshotBody(): string {
   const attrs = document.body
     .getAttributeNames()
@@ -151,6 +177,6 @@ describe('count mode renders the same DOM as before chips mode', () => {
 
   it.each(CASES.map((c) => [c.name, c] as const))('%s', async (_name, c) => {
     await c.run();
-    expect(snapshotBody()).toBe(BASELINE[c.name]);
+    expect(canonicalOrder(snapshotBody())).toBe(canonicalOrder(BASELINE[c.name] ?? ''));
   });
 });

@@ -27,7 +27,7 @@ const DL = '@radix-ui/react-dismissable-layer';
 const FS = '@radix-ui/react-focus-scope';
 const FG = '@radix-ui/react-focus-guards';
 const RRS = 'react-remove-scroll';
-const AH = 'aria-hidden';
+const RU = '@radix-ui/utils';
 
 /** The six primitives the real guard requires (mirrors `LAYERING_PRIMITIVES`). */
 const REQUIRED = [
@@ -62,7 +62,7 @@ function nm(base: string, name: string): string {
 }
 
 /** Every layering package as a dependency of one primitive, at the shared version. */
-const ALL_LAYERING: Deps = { [DL]: '^1', [FS]: '^1', [FG]: '^1', [RRS]: '^2', [AH]: '^1' };
+const ALL_LAYERING: Deps = { [DL]: '^1', [FS]: '^1', [FG]: '^1', [RRS]: '^2', [RU]: '^1' };
 
 /** The kit root plus the six primitives, each declaring all five layering packages. */
 function soundTree(extraRootDeps: Deps = {}): string {
@@ -84,7 +84,7 @@ function soundTree(extraRootDeps: Deps = {}): string {
   writePkg(nm(kit, FS), FS, '1.1.12');
   writePkg(nm(kit, FG), FG, '1.1.4');
   writePkg(nm(kit, RRS), RRS, '2.7.2');
-  writePkg(nm(kit, AH), AH, '1.2.6');
+  writePkg(nm(kit, RU), RU, '0.0.5');
   return kit;
 }
 
@@ -111,7 +111,7 @@ describe('INV-9 happy path: one copy of each layering package passes', () => {
       ]);
     }
     // The Radix-scoped layering packages are walked too (a layering dep below them would count).
-    expect(walk.visitedRadix).toEqual([...REQUIRED, DL, FS, FG].sort());
+    expect(walk.visitedRadix).toEqual([...REQUIRED, DL, FS, FG, RU].sort());
     expect(walk.unresolved).toEqual([]);
   });
 
@@ -138,7 +138,7 @@ describe('INV-9 happy path: one copy of each layering package passes', () => {
         [FS, '1.1.12'],
         [FG, '1.1.4'],
         [RRS, '2.7.2'],
-        [AH, '1.2.6'],
+        [RU, '0.0.5'],
       ] as const) {
         const real = join(store, `${dep.replace('/', '+')}@${version}`, 'node_modules', dep);
         writePkg(real, dep, version);
@@ -189,11 +189,11 @@ describe('INV-9 failure: a duplicate fails with the Design § Error Handling mes
   it('each duplicated package is its own problem, in LAYERING_PACKAGES order', () => {
     const kit = soundTree();
     const select = nm(kit, '@radix-ui/react-select');
-    writePkg(nm(select, AH), AH, '1.2.4');
+    writePkg(nm(select, RU), RU, '0.0.4');
     writePkg(nm(select, FG), FG, '1.1.3');
 
     const problems = problemsOf(kit);
-    expect(problems.map((p) => p.split(' ')[1])).toEqual([FG, AH]);
+    expect(problems.map((p) => p.split(' ')[1])).toEqual([FG, RU]);
   });
 
   it('two directories at one version (peer variants) count as two copies and show their paths', () => {
@@ -213,9 +213,9 @@ describe('INV-9 failure: a duplicate fails with the Design § Error Handling mes
   });
 
   it('a layering package the kit itself declares counts toward the closure', () => {
-    const kit = soundTree({ [AH]: '^1' }); // resolves to the same shared copy
+    const kit = soundTree({ [RU]: '^1' }); // resolves to the same shared copy
     expect(problemsOf(kit)).toEqual([]);
-    expect(walkRadixClosure(kit).report[AH][0]?.dependents).toContain(`${KIT}@3.13.0`);
+    expect(walkRadixClosure(kit).report[RU][0]?.dependents).toContain(`${KIT}@3.13.0`);
   });
 });
 
@@ -296,9 +296,9 @@ describe('INV-9 boundary: what does not fail the guard', () => {
       '@floating-ui/react-dom': '^2',
     });
     const fl = writePkg(nm(kit, '@floating-ui/react-dom'), '@floating-ui/react-dom', '2.1.0', {
-      [AH]: '^1',
+      [RU]: '^1',
     });
-    writePkg(nm(fl, AH), AH, '1.0.0');
+    writePkg(nm(fl, RU), RU, '1.0.0');
 
     expect(problemsOf(kit)).toEqual([]);
   });
@@ -398,11 +398,11 @@ describe('INV-9 not vacuous: an empty or partial walk fails instead of passing',
 
   it('a layering package no primitive declares is reported as not found', () => {
     const kit = soundTree();
-    const noAriaHidden: Deps = { [DL]: '^1', [FS]: '^1', [FG]: '^1', [RRS]: '^2' };
-    for (const name of REQUIRED) writePkg(nm(kit, name), name, '1.0.0', noAriaHidden);
+    const noRadixUtils: Deps = { [DL]: '^1', [FS]: '^1', [FG]: '^1', [RRS]: '^2' };
+    for (const name of REQUIRED) writePkg(nm(kit, name), name, '1.0.0', noRadixUtils);
 
     expect(problemsOf(kit)).toEqual([
-      `radix-layering: ${AH} was not found in the kit's Radix closure (empty walk?)`,
+      `radix-layering: ${RU} was not found in the kit's Radix closure (empty walk?)`,
     ]);
   });
 
