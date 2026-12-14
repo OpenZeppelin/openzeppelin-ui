@@ -49,11 +49,13 @@ describe('INV-18: separator semantics match the effective range', () => {
     expect(separator.getAttribute('aria-valuemax')).toBe('120');
     expect(separator.getAttribute('aria-valuenow')).toBe('120');
 
-    dispatchViewportResize(100);
-    await act(async () => {
-      await vi.waitFor(() => {
-        expect(getSheetSeparator()?.getAttribute('aria-valuemax')).toBe('100');
-      });
+    // Dispatch inside act and wait outside it: under React 19.3 an update from an event
+    // fired outside act is not rendered while an async act scope is open.
+    act(() => {
+      dispatchViewportResize(100);
+    });
+    await vi.waitFor(() => {
+      expect(getSheetSeparator()?.getAttribute('aria-valuemax')).toBe('100');
     });
   });
 
