@@ -32,6 +32,12 @@ function expectAllowlisted(container: HTMLElement): void {
         true
       );
       if (name === 'target') expect(ALLOWED_TARGETS.has(value.toLowerCase())).toBe(true);
+      if (name === 'target' && value.toLowerCase() === '_blank') {
+        const rel = (element.getAttribute('rel') ?? '').toLowerCase().split(/\s+/);
+        expect(rel, 'target=_blank without noopener').toContain('noopener');
+        expect(rel, 'target=_blank without noreferrer').toContain('noreferrer');
+        expect(rel, 'target=_blank with opener').not.toContain('opener');
+      }
       // An href the URL parser rejects is never followed, so only a parsable
       // one has a protocol to check.
       if (name === 'href' && URL.canParse(value, URL_BASE)) {

@@ -69,8 +69,23 @@ function isSafeUrl(url: string): boolean {
   return !scheme || ALLOWED_URL_SCHEMES.has(scheme[1].toLowerCase());
 }
 
+/**
+ * `rel` for a link that opens a new browsing context: the given tokens plus
+ * `noopener` and `noreferrer`, without `opener`, which would undo `noopener`.
+ */
+function withSafeRel(rel: string | undefined): string {
+  const tokens = (rel ?? '')
+    .split(/\s+/)
+    .filter((token) => token && token.toLowerCase() !== 'opener');
+  const present = new Set(tokens.map((token) => token.toLowerCase()));
+  for (const required of ['noopener', 'noreferrer']) {
+    if (!present.has(required)) tokens.push(required);
+  }
+  return tokens.join(' ');
+}
+
 function sanitizeAnchorAttributes(rawAttributes: string): string {
-  const kept: string[] = [];
+  const kept: Array<[name: string, value: string]> = [];
   const seen = new Set<string>();
 
   for (const match of rawAttributes.matchAll(ATTRIBUTE_PATTERN)) {
@@ -86,10 +101,19 @@ function sanitizeAnchorAttributes(rawAttributes: string): string {
     if (name === 'target' && !ALLOWED_TARGETS.has(value.toLowerCase())) continue;
     if (name !== 'href' && name !== 'title' && name !== 'target' && name !== 'rel') continue;
 
-    kept.push(` ${name}="${escapeAttribute(value)}"`);
+    kept.push([name, value]);
   }
 
-  return kept.join('');
+  // A new browsing context gets no handle back to this page (window.opener) and no Referer,
+  // also in older browsers and webviews that do not imply noopener for target="_blank".
+  const target = kept.find(([name]) => name === 'target');
+  if (target && target[1].toLowerCase() === '_blank') {
+    const rel = kept.find(([name]) => name === 'rel');
+    if (rel) rel[1] = withSafeRel(rel[1]);
+    else kept.push(['rel', withSafeRel(undefined)]);
+  }
+
+  return kept.map(([name, value]) => ` ${name}="${escapeAttribute(value)}"`).join('');
 }
 
 /**
@@ -106,6 +130,8 @@ function sanitizeAnchorAttributes(rawAttributes: string): string {
  *   unclosed block drops the rest of the input.
  * - Kept tags lose every attribute except `href`, `title`, `target` and `rel`
  *   on `<a>`. So inline event handlers (on*) and `style` never survive.
+ * - A kept `target="_blank"` always comes with `rel="noopener noreferrer"`,
+ *   merged with any `rel` already given (an `opener` token is dropped).
  * - Keeps `href` only for http:, https: and mailto: URLs or URLs without a
  *   scheme. `javascript:`, `data:` and other schemes are removed, including
  *   when hidden with entities or whitespace.

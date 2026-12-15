@@ -132,6 +132,37 @@ describe('sanitizeHtml', () => {
       );
     });
 
+    it('adds rel="noopener noreferrer" when target="_blank" is kept', () => {
+      expect(sanitizeHtml('<a href="https://example.com" target="_blank">x</a>')).toBe(
+        '<a href="https://example.com" target="_blank" rel="noopener noreferrer">x</a>'
+      );
+      expect(sanitizeHtml('<a href="/x" TARGET="_BLANK">x</a>')).toBe(
+        '<a href="/x" target="_BLANK" rel="noopener noreferrer">x</a>'
+      );
+    });
+
+    it('merges the safety tokens into an existing rel and drops opener', () => {
+      expect(sanitizeHtml('<a href="/x" rel="nofollow" target="_blank">x</a>')).toBe(
+        '<a href="/x" rel="nofollow noopener noreferrer" target="_blank">x</a>'
+      );
+      expect(sanitizeHtml('<a href="/x" target="_blank" rel="opener noopener">x</a>')).toBe(
+        '<a href="/x" target="_blank" rel="noopener noreferrer">x</a>'
+      );
+      expect(sanitizeHtml('<a href="/x" target="_blank" rel="noreferrer NOOPENER">x</a>')).toBe(
+        '<a href="/x" target="_blank" rel="noreferrer NOOPENER">x</a>'
+      );
+    });
+
+    it('leaves rel alone when the link does not open a new browsing context', () => {
+      expect(sanitizeHtml('<a href="/x" target="_self">x</a>')).toBe(
+        '<a href="/x" target="_self">x</a>'
+      );
+      expect(sanitizeHtml('<a href="/x" rel="nofollow">x</a>')).toBe(
+        '<a href="/x" rel="nofollow">x</a>'
+      );
+      expect(sanitizeHtml('<a href="/x" target="evil">x</a>')).toBe('<a href="/x">x</a>');
+    });
+
     it('drops unknown target values', () => {
       expect(sanitizeHtml('<a href="/x" target="evil">x</a>')).toBe('<a href="/x">x</a>');
     });
