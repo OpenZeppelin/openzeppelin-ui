@@ -14,6 +14,14 @@ const ALLOWED_TARGETS = new Set(['_blank', '_self', '_parent', '_top']);
 const SAFE_PROTOCOLS = new Set(['http:', 'https:', 'mailto:']);
 const URL_BASE = 'https://example.test/';
 
+/** A `rel` value's tokens in lower case, split on ASCII whitespace. */
+function relTokens(rel: string | null): string[] {
+  return (rel ?? '')
+    .toLowerCase()
+    .split(/[\t\n\f\r ]+/)
+    .filter(Boolean);
+}
+
 /** Parses sanitizer output the way `dangerouslySetInnerHTML` would. */
 function render(html: string): HTMLElement {
   const container = document.createElement('div');
@@ -32,6 +40,13 @@ function expectAllowlisted(container: HTMLElement): void {
         true
       );
       if (name === 'target') expect(ALLOWED_TARGETS.has(value.toLowerCase())).toBe(true);
+      if (name === 'target' && value.toLowerCase() === '_blank') {
+        const rel = relTokens(element.getAttribute('rel'));
+        expect(rel, 'rel of a target="_blank" link').toEqual(
+          expect.arrayContaining(['noopener', 'noreferrer'])
+        );
+        expect(rel).not.toContain('opener');
+      }
       // An href the URL parser rejects is never followed, so only a parsable
       // one has a protocol to check.
       if (name === 'href' && URL.canParse(value, URL_BASE)) {
@@ -110,7 +125,9 @@ const hostileAttributeValue = fc.oneof(
     '&quot; onclick=&quot;alert(1)',
     '&#34;&#62;&#60;script&#62;alert(1)//',
     'x&lt;b&gt;y',
-    '&amp;quot;'
+    '&amp;quot;',
+    'opener',
+    'NoOpener OPENER'
   ),
   fc.string({ maxLength: 8 })
 );
@@ -273,6 +290,56 @@ const allowlistedMarkup: fc.Arbitrary<string> = fc.letrec<{ node: string; nodes:
   })
 ).nodes;
 
+/** A `rel` value mixing the tokens the `target="_blank"` rule handles, in any case, with others. */
+const relValue = fc
+  .array(
+    fc.tuple(
+      fc.constantFrom(' ', '  ', '\t', '\n'),
+      fc.constantFrom(
+        'opener',
+        'Opener',
+        'OPENER',
+        'noopener',
+        'NoOpener',
+        'NOOPENER',
+        'noreferrer',
+        'NoReferrer',
+        'NOREFERRER',
+        'nofollow',
+        'External'
+      )
+    ),
+    { maxLength: 5 }
+  )
+  .map((tokens) => tokens.map(([separator, token]) => separator + token).join(''));
+
+/**
+ * An <a> with an href, the given target and maybe a rel, in any attribute order.
+ * Returns the markup and the rel as written (`undefined` when there is none).
+ */
+function anchorWith(
+  target: fc.Arbitrary<string | null>
+): fc.Arbitrary<{ html: string; rel: string | undefined }> {
+  return fc
+    .tuple(target, fc.option(relValue, { nil: undefined }), fc.constantFrom('"', "'"))
+    .chain(([targetValue, rel, quote]) => {
+      const attributes = [' href="/x"'];
+      if (targetValue !== null) attributes.push(` target=${quote}${targetValue}${quote}`);
+      if (rel !== undefined) attributes.push(` rel=${quote}${rel}${quote}`);
+      return fc
+        .shuffledSubarray(attributes, { minLength: attributes.length })
+        .map((ordered) => ({ html: `<a${ordered.join('')}>x</a>`, rel }));
+    });
+}
+
+/** A link the sanitizer keeps with `target="_blank"`, in any case. */
+const blankTargetAnchor = anchorWith(fc.constantFrom('_blank', '_BLANK', '_Blank'));
+
+/** A link without a kept `target="_blank"`: another target, a dropped one, or none. */
+const otherTargetAnchor = anchorWith(
+  fc.constantFrom('_self', '_TOP', '_parent', 'evil', ' _blank', '_blank_', null)
+);
+
 /**
  * A <script> or <style> element in any case, with any attributes, hostile
  * content and an end tag that browsers still accept (`</script >`, `</SCRIPT x>`).
@@ -345,6 +412,31 @@ describe('sanitizeHtml properties', () => {
         expect(sanitizeHtml(before + block + after)).toBe(before + after);
       }),
       { numRuns: 500 }
+    );
+  });
+
+  it('gives a target="_blank" link noopener and noreferrer, keeping its other rel tokens', () => {
+    fc.assert(
+      fc.property(blankTargetAnchor, ({ html, rel }) => {
+        const once = sanitizeHtml(html);
+        expect(sanitizeHtml(once)).toBe(once);
+
+        const anchor = render(html).querySelector('a');
+        const unique = [...new Set(relTokens(rel ?? ''))].filter((token) => token !== 'opener');
+        const added = ['noopener', 'noreferrer'].filter((token) => !unique.includes(token));
+        expect(relTokens(anchor?.getAttribute('rel') ?? null)).toEqual([...unique, ...added]);
+      }),
+      { numRuns: 500 }
+    );
+  });
+
+  it('leaves rel as written on links without a kept target="_blank"', () => {
+    fc.assert(
+      fc.property(otherTargetAnchor, ({ html, rel }) => {
+        const anchor = render(html).querySelector('a');
+        expect(anchor?.getAttribute('rel') ?? undefined).toBe(rel);
+      }),
+      { numRuns: 300 }
     );
   });
 
