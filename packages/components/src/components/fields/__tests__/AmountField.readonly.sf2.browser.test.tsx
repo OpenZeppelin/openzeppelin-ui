@@ -86,7 +86,8 @@ describe('INV-3: toggling readOnly with a dirty value', () => {
     expect(m.control()).toBe(c);
     expect(c.disabled).toBe(true);
     expect(c.value).toBe(typed);
-    expect(document.activeElement).toBe(document.body);
+    // Chromium moves focus off a newly disabled control at its next rendering step.
+    await expect.poll(() => document.activeElement).toBe(document.body);
     expect((await m.submit()).data).toStrictEqual({});
     m.set({ readOnly: false });
     expect(m.control()).toBe(c);

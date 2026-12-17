@@ -21,9 +21,12 @@ async function clickVisibleText(page: Page, text: string): Promise<void> {
 }
 
 async function setTheme(page: Page, theme: 'light' | 'dark'): Promise<void> {
-  await page.evaluate((t) => {
+  await page.evaluate(async (t) => {
     document.documentElement.classList.toggle('dark', t === 'dark');
     document.documentElement.classList.toggle('light', t === 'light');
+    // Buttons fade to the new theme (`transition-colors`); axe must read the settled colours.
+    const fades = document.getAnimations().filter((a) => a instanceof CSSTransition);
+    await Promise.all(fades.map((a) => a.finished));
   }, theme);
 }
 

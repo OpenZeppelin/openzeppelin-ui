@@ -131,6 +131,8 @@ export function AmountFieldGroupedExactInput({
   }));
   // Never read during render.
   const pendingSelection = useRef<PendingSelection | null>(null);
+  // The input from the last focus event. Never read during render.
+  const focusedInput = useRef<HTMLInputElement | null>(null);
   // Last accepted selection; used only when an onChange refuses an insert after the
   // browser has already mutated the DOM.
   const selectionRef = useRef<{ start: number; end: number }>({ start: 0, end: 0 });
@@ -150,7 +152,8 @@ export function AmountFieldGroupedExactInput({
     };
   }
   if (current.focused && isDisabled) {
-    // A disabled control gets no blur event, so the edit session ends here.
+    // A disabled field shows grouped, and React may never see the browser's blur (one
+    // fired inside a commit is dropped), so the edit session ends here.
     current = { text: canonical(current.text), seen: current.seen, focused: false };
   }
   if (current !== state) setState(current);
@@ -189,6 +192,16 @@ export function AmountFieldGroupedExactInput({
     }
   });
 
+  // A browser moves focus off a disabled control only at its next rendering step, so a
+  // field disabled and re-enabled before then still has focus and gets no new focus
+  // event. Resume the edit session that disabling ended, before paint.
+  useLayoutEffect(() => {
+    const el = focusedInput.current;
+    if (editable && !current.focused && el !== null && el.ownerDocument.activeElement === el) {
+      setState((prev) => (prev.focused ? prev : { ...prev, focused: true }));
+    }
+  }, [editable, current.focused]);
+
   const rememberSelection = (el: HTMLInputElement): void => {
     if (el.selectionStart !== null && el.selectionEnd !== null) {
       selectionRef.current = { start: el.selectionStart, end: el.selectionEnd };
@@ -198,6 +211,7 @@ export function AmountFieldGroupedExactInput({
   // Focus swaps grouped for plain. Local state only: nothing is written or validated.
   const handleFocus = (event: React.FocusEvent<HTMLInputElement>): void => {
     const el = event.currentTarget;
+    focusedInput.current = el;
     const { selectionStart, selectionEnd } = el;
     // Replacing the text would drop the browser's selection (Tab selects everything),
     // so map it onto the plain text. With no commas shown there is nothing to map.

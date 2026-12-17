@@ -184,6 +184,8 @@ describe('INV-7: toggling readOnly with a dirty value keeps the value and the no
       await userEvent.click(m.control());
       await userEvent.keyboard('draft');
       m.set({ readOnly: true });
+      // Chromium moves focus off a newly disabled control at its next rendering step.
+      await expect.poll(() => document.activeElement).toBe(document.body);
       const locked = {
         body: document.activeElement === document.body,
         shown: m.control().value,

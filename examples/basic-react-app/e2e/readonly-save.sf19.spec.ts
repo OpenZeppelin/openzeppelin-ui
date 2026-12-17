@@ -189,7 +189,8 @@ test('scenario 4: readonly save keeps focus, blocks edits, and submits every val
   // like the other text fields, so `cap` is gone too.
   await page.getByTestId('readonly-save-mode-disabled').click();
   await startSave(page);
-  expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('BODY');
+  // Chromium moves focus off a newly disabled control at its next rendering step.
+  await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe('BODY');
   const todayPayload = JSON.parse(await page.getByTestId('readonly-save-payload').innerText());
   expect(Object.keys(todayPayload)).toStrictEqual(['role']);
   expect(todayPayload.role).toBe('operator');

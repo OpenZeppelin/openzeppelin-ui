@@ -16,7 +16,9 @@ export const LAYERING_PACKAGES = [
   '@radix-ui/react-focus-scope',
   '@radix-ui/react-focus-guards',
   'react-remove-scroll',
-  'aria-hidden',
+  // Holds the aria-hidden stack (`@radix-ui/utils/aria-hidden`); Radix dropped the
+  // `aria-hidden` package for it.
+  '@radix-ui/utils',
 ] as const;
 
 export type LayeringPackage = (typeof LAYERING_PACKAGES)[number];
@@ -167,7 +169,7 @@ export function walkRadixClosure(packageDir: string): LayeringWalk {
     '@radix-ui/react-focus-scope': toResolvedCopies('@radix-ui/react-focus-scope'),
     '@radix-ui/react-focus-guards': toResolvedCopies('@radix-ui/react-focus-guards'),
     'react-remove-scroll': toResolvedCopies('react-remove-scroll'),
-    'aria-hidden': toResolvedCopies('aria-hidden'),
+    '@radix-ui/utils': toResolvedCopies('@radix-ui/utils'),
   };
 
   return {
