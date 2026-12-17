@@ -69,8 +69,29 @@ function isSafeUrl(url: string): boolean {
   return !scheme || ALLOWED_URL_SCHEMES.has(scheme[1].toLowerCase());
 }
 
+/** Splits a `rel` value on ASCII whitespace, as browsers split token lists. */
+function relTokens(value: string): string[] {
+  return value.split(/[\t\n\f\r ]+/).filter(Boolean);
+}
+
+/**
+ * The `rel` of a link that opens a new tab. Browsers older than the
+ * `noopener`-by-default change, and some webviews, otherwise hand the new page
+ * `window.opener`. Tokens keep their order and first spelling; `opener` would
+ * undo `noopener`, so it is dropped.
+ */
+function blankTargetRel(rel: string | undefined): string {
+  const tokens = new Map<string, string>();
+  for (const token of [...relTokens(rel ?? ''), 'noopener', 'noreferrer']) {
+    const key = token.toLowerCase();
+    if (key !== 'opener' && !tokens.has(key)) tokens.set(key, token);
+  }
+  return Array.from(tokens.values()).join(' ');
+}
+
 function sanitizeAnchorAttributes(rawAttributes: string): string {
-  const kept: string[] = [];
+  // Insertion-ordered, so attributes keep their input order.
+  const kept = new Map<string, string>();
   const seen = new Set<string>();
 
   for (const match of rawAttributes.matchAll(ATTRIBUTE_PATTERN)) {
@@ -86,10 +107,15 @@ function sanitizeAnchorAttributes(rawAttributes: string): string {
     if (name === 'target' && !ALLOWED_TARGETS.has(value.toLowerCase())) continue;
     if (name !== 'href' && name !== 'title' && name !== 'target' && name !== 'rel') continue;
 
-    kept.push(` ${name}="${escapeAttribute(value)}"`);
+    kept.set(name, value);
   }
 
-  return kept.join('');
+  // Updates an existing rel in place, or appends one after the other attributes.
+  if (kept.get('target')?.toLowerCase() === '_blank') {
+    kept.set('rel', blankTargetRel(kept.get('rel')));
+  }
+
+  return Array.from(kept, ([name, value]) => ` ${name}="${escapeAttribute(value)}"`).join('');
 }
 
 /**
@@ -106,6 +132,10 @@ function sanitizeAnchorAttributes(rawAttributes: string): string {
  *   unclosed block drops the rest of the input.
  * - Kept tags lose every attribute except `href`, `title`, `target` and `rel`
  *   on `<a>`. So inline event handlers (on*) and `style` never survive.
+ * - Keeps `target` only for `_blank`, `_self`, `_parent` and `_top`. A link
+ *   that keeps `target="_blank"` always gets `rel="noopener noreferrer"`:
+ *   the two tokens are added to any `rel` already there, without duplicates
+ *   and with any `opener` token removed. Other links keep `rel` as written.
  * - Keeps `href` only for http:, https: and mailto: URLs or URLs without a
  *   scheme. `javascript:`, `data:` and other schemes are removed, including
  *   when hidden with entities or whitespace.

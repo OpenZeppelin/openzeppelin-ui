@@ -210,6 +210,77 @@ describe('sanitizeHtml', () => {
     });
   });
 
+  // A target="_blank" link without noopener hands the new page window.opener
+  // in older browsers and some webviews (#284).
+  describe('target="_blank" links', () => {
+    it('adds rel="noopener noreferrer" when there is no rel', () => {
+      expect(sanitizeHtml('<a href="https://example.com" target="_blank">x</a>')).toBe(
+        '<a href="https://example.com" target="_blank" rel="noopener noreferrer">x</a>'
+      );
+      expect(sanitizeHtml('<a target=_BLANK href=/x>x</a>')).toBe(
+        '<a target="_BLANK" href="/x" rel="noopener noreferrer">x</a>'
+      );
+    });
+
+    it('adds the missing tokens to an existing rel, in place', () => {
+      expect(sanitizeHtml('<a rel="external" href="/x" target="_blank">x</a>')).toBe(
+        '<a rel="external noopener noreferrer" href="/x" target="_blank">x</a>'
+      );
+      expect(sanitizeHtml('<a href="/x" target="_blank" rel="noreferrer">x</a>')).toBe(
+        '<a href="/x" target="_blank" rel="noreferrer noopener">x</a>'
+      );
+    });
+
+    it('does not duplicate tokens that differ only in case', () => {
+      expect(
+        sanitizeHtml(
+          '<a href="/x" target="_blank" rel="NoOpener nofollow NOOPENER noReferrer">x</a>'
+        )
+      ).toBe('<a href="/x" target="_blank" rel="NoOpener nofollow noReferrer">x</a>');
+    });
+
+    it('drops an opener token, however it is written', () => {
+      expect(sanitizeHtml('<a href="/x" target="_blank" rel="opener OPENER nofollow">x</a>')).toBe(
+        '<a href="/x" target="_blank" rel="nofollow noopener noreferrer">x</a>'
+      );
+      expect(sanitizeHtml('<a href="/x" target="_blank" rel="&#111;pener">x</a>')).toBe(
+        '<a href="/x" target="_blank" rel="noopener noreferrer">x</a>'
+      );
+    });
+
+    it('fills an empty, whitespace-only or valueless rel', () => {
+      const expected = '<a href="/x" target="_blank" rel="noopener noreferrer">x</a>';
+      expect(sanitizeHtml('<a href="/x" target="_blank" rel="">x</a>')).toBe(expected);
+      expect(sanitizeHtml('<a href="/x" target="_blank" rel=" \t\n ">x</a>')).toBe(expected);
+      // The valueless rel wins over the later one, as in browsers.
+      expect(sanitizeHtml('<a href="/x" target="_blank" rel rel="opener">x</a>')).toBe(expected);
+    });
+
+    it('gives the rendered link both tokens', () => {
+      const anchor = render('<a href="/x" target="_blank" rel="opener">x</a>').querySelector('a');
+      expect(anchor?.relList.contains('noopener')).toBe(true);
+      expect(anchor?.relList.contains('noreferrer')).toBe(true);
+      expect(anchor?.relList.contains('opener')).toBe(false);
+    });
+
+    it('leaves links without a kept target="_blank" as they were', () => {
+      expect(sanitizeHtml('<a href="/x">x</a>')).toBe('<a href="/x">x</a>');
+      expect(sanitizeHtml('<a href="/x" target="_self" rel="opener">x</a>')).toBe(
+        '<a href="/x" target="_self" rel="opener">x</a>'
+      );
+      expect(sanitizeHtml('<a href="/x" rel="opener  nofollow">x</a>')).toBe(
+        '<a href="/x" rel="opener  nofollow">x</a>'
+      );
+      // A dropped target opens nothing new, so rel stays as written.
+      expect(sanitizeHtml('<a href="/x" target=" _blank" rel="opener">x</a>')).toBe(
+        '<a href="/x" rel="opener">x</a>'
+      );
+      expect(sanitizeHtml('<a href="/x" target="_self" target="_blank">x</a>')).toBe(
+        '<a href="/x" target="_self">x</a>'
+      );
+    });
+  });
+
   // CodeQL js/polynomial-redos: these inputs took seconds with patterns that
   // rescan to the end of the input from every start position. At these sizes a
   // quadratic pattern runs past the test timeout; the linear ones take
