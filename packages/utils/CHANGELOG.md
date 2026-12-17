@@ -1,5 +1,11 @@
 # @openzeppelin/ui-utils
 
+## 4.0.4
+
+### Patch Changes
+
+- [#308](https://github.com/OpenZeppelin/openzeppelin-ui/pull/308) [`716fe65`](https://github.com/OpenZeppelin/openzeppelin-ui/commit/716fe6514154f61782d20caf74672417549a9338) Thanks [@pasevin](https://github.com/pasevin)! - `sanitizeHtml`: a link that keeps `target="_blank"` now always has `rel="noopener noreferrer"`. The two tokens are added to any `rel` already there, without duplicating tokens that differ only in case, and an `opener` token is removed because it would undo `noopener`. Links without `target="_blank"` come out as before. Fixes [#284](https://github.com/OpenZeppelin/openzeppelin-ui/issues/284). Thanks to @Slayerp1, who proposed a fix for this first in [#302](https://github.com/OpenZeppelin/openzeppelin-ui/issues/302).
+
 ## 4.0.3
 
 ### Patch Changes
