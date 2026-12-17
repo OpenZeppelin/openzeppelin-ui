@@ -1,5 +1,19 @@
 # @openzeppelin/ui-renderer
 
+## 3.5.0
+
+### Minor Changes
+
+- [#307](https://github.com/OpenZeppelin/openzeppelin-ui/pull/307) [`920dbee`](https://github.com/OpenZeppelin/openzeppelin-ui/commit/920dbee96a02201231d9d843c0d10c44a128ee5a) Thanks [@pasevin](https://github.com/pasevin)! - `rendererConfig` now gives exported apps `react` and `react-dom` `^19.3.1`, the renderer's own floor, instead of `^19.0.0`. It also raises `react-hook-form` to `^7.79.0`, `class-variance-authority` to `^0.7.1`, `clsx` to `^2.1.1`, and the `@radix-ui/react-label`, `react-slot`, `react-checkbox`, `react-radio-group` and `react-progress` ranges to the releases the kit installs.
+
+- [#301](https://github.com/OpenZeppelin/openzeppelin-ui/pull/301) [`ea4ba49`](https://github.com/OpenZeppelin/openzeppelin-ui/commit/ea4ba49047e687102156522ac39da855803bbb7c) Thanks [@pasevin](https://github.com/pasevin)! - Raise the `react` and `react-dom` dependency floor to `^19.3.1`, so both install at the same version. Apps that use `@openzeppelin/ui-renderer` must install `react` and `react-dom` 19.3.1 or later.
+
+### Patch Changes
+
+- [#301](https://github.com/OpenZeppelin/openzeppelin-ui/pull/301) [`ea4ba49`](https://github.com/OpenZeppelin/openzeppelin-ui/commit/ea4ba49047e687102156522ac39da855803bbb7c) Thanks [@pasevin](https://github.com/pasevin)! - Update the Radix UI primitives to their latest in-range releases. All of them still share one copy of the layering internals, which now include `@radix-ui/utils` (it replaces the `aria-hidden` package).
+- Updated dependencies [[`ea4ba49`](https://github.com/OpenZeppelin/openzeppelin-ui/commit/ea4ba49047e687102156522ac39da855803bbb7c), [`ea4ba49`](https://github.com/OpenZeppelin/openzeppelin-ui/commit/ea4ba49047e687102156522ac39da855803bbb7c)]:
+  - @openzeppelin/ui-components@3.15.1
+
 ## 3.4.3
 
 ### Patch Changes

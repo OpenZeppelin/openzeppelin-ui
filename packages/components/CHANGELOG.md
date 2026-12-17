@@ -1,5 +1,13 @@
 # @openzeppelin/ui-components
 
+## 3.15.1
+
+### Patch Changes
+
+- [#301](https://github.com/OpenZeppelin/openzeppelin-ui/pull/301) [`ea4ba49`](https://github.com/OpenZeppelin/openzeppelin-ui/commit/ea4ba49047e687102156522ac39da855803bbb7c) Thanks [@pasevin](https://github.com/pasevin)! - `AmountField`: a field that turns read-only while focused keeps the text as typed. With `formatOnBlur`, the browser's blur, which newer Chromium sends a frame after the field is disabled, no longer reformats it. With `groupedDisplay`, a field disabled and re-enabled before that blur still has focus and shows its plain text again.
+
+- [#301](https://github.com/OpenZeppelin/openzeppelin-ui/pull/301) [`ea4ba49`](https://github.com/OpenZeppelin/openzeppelin-ui/commit/ea4ba49047e687102156522ac39da855803bbb7c) Thanks [@pasevin](https://github.com/pasevin)! - Update the Radix UI primitives to their latest in-range releases. All of them still share one copy of the layering internals, which now include `@radix-ui/utils` (it replaces the `aria-hidden` package).
+
 ## 3.15.0
 
 ### Minor Changes
