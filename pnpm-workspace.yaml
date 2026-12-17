@@ -64,6 +64,10 @@ overrides:
   # which 8.x keeps unchanged. Vite bundles the ESM build for the browser, and its CJS
   # build's require() works on Node >=22.12 through require(esm) (engines: >=22.13.0).
   '@vanilla-extract/css>css-what': 8.1.0
+  # semver range-parsing ReDoS (GHSA-rfgr-cjwv-66j6) is fixed in 7.8.6. @stellar/freighter-api@5
+  # pins semver to exactly 7.7.1, so the lockfile alone cannot move it. The 6.x parents
+  # declare ^6.3.1 and take the fixed 6.3.2 without an override.
+  'semver@>=7.0.0 <7.8.6': ^7.8.6
 supportedArchitectures:
   os:
     - current
