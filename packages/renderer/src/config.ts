@@ -13,15 +13,17 @@ import type { RendererConfig } from './types/RendererConfig';
  * Used by the export system to determine dependencies for exported forms
  */
 export const rendererConfig: RendererConfig = {
-  // Core dependencies required by all exported forms
+  // Core dependencies required by all exported forms. UI Builder writes these ranges
+  // over its template, so they must not fall below the kit's own floors
+  // (enforced by __tests__/config.dependencyFloors.test.ts).
   coreDependencies: {
-    react: '^19.0.0',
-    'react-dom': '^19.0.0',
-    'react-hook-form': '^7.45.4',
-    '@radix-ui/react-label': '^2.0.2',
-    '@radix-ui/react-slot': '^1.0.2',
-    'class-variance-authority': '^0.7.0',
-    clsx: '^2.0.0',
+    react: '^19.3.1',
+    'react-dom': '^19.3.1',
+    'react-hook-form': '^7.79.0',
+    '@radix-ui/react-label': '^2.1.20',
+    '@radix-ui/react-slot': '^1.5.3',
+    'class-variance-authority': '^0.7.1',
+    clsx: '^2.1.1',
     'tailwind-merge': '^1.14.0',
     '@openzeppelin/ui-renderer': '^0.1.0',
     '@openzeppelin/ui-types': '^0.1.0',
@@ -48,7 +50,7 @@ export const rendererConfig: RendererConfig = {
     // Boolean field dependencies
     checkbox: {
       runtimeDependencies: {
-        '@radix-ui/react-checkbox': '^1.0.4',
+        '@radix-ui/react-checkbox': '^1.4.4',
       },
     },
 
@@ -62,7 +64,7 @@ export const rendererConfig: RendererConfig = {
     // Radio field dependencies
     radio: {
       runtimeDependencies: {
-        '@radix-ui/react-radio-group': '^1.1.3',
+        '@radix-ui/react-radio-group': '^1.5.4',
       },
     },
 
@@ -84,7 +86,7 @@ export const rendererConfig: RendererConfig = {
     // Progress component dependencies
     progress: {
       runtimeDependencies: {
-        '@radix-ui/react-progress': '^1.0.3',
+        '@radix-ui/react-progress': '^1.2.4',
       },
     },
   },
