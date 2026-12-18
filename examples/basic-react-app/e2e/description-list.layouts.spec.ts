@@ -61,7 +61,7 @@ test.describe('DescriptionList layouts (wide viewport)', () => {
     await expect(list.locator('dl')).toHaveClass('divide-y');
     const pair = list.locator('dl > div').first();
     await expect(pair).toHaveClass(
-      'flex flex-col gap-1 py-3 first:pt-0 last:pb-0 sm:grid sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-4'
+      'flex flex-col gap-1 py-3 first:pt-0 last:pb-0 sm:flex-row sm:flex-wrap sm:gap-x-4'
     );
     const [dt] = await boxes(pair, 'dt');
     const [dd] = await boxes(pair, 'dd');

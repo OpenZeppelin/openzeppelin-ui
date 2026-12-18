@@ -18,13 +18,14 @@ import {
   type DescriptionListItem,
 } from './description-list';
 
-// Class strings of the component before the layout options existed. Literal on purpose: a
-// snapshot of the current code would follow any drift in the default output.
+// Class strings of the default output: the component before the layout options existed, with
+// the inline row of #273. Literal on purpose: a snapshot of the current code would follow any
+// drift in the default output.
 const BASE_DL = 'divide-y';
 const BASE_PAIR =
-  'flex flex-col gap-1 py-3 first:pt-0 last:pb-0 sm:grid sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-4';
-const BASE_DD = 'min-w-0 break-words text-sm';
-const BASE_DT = 'text-sm text-muted-foreground';
+  'flex flex-col gap-1 py-3 first:pt-0 last:pb-0 sm:flex-row sm:flex-wrap sm:gap-x-4';
+const BASE_DD = 'min-w-0 break-words text-sm sm:min-w-auto sm:max-w-full sm:flex-[1_1_0%]';
+const BASE_DT = 'text-sm text-muted-foreground sm:max-w-max sm:flex-[1000_1_0%]';
 
 const items: DescriptionListItem[] = [
   { label: 'Network', value: 'Ethereum Mainnet' },

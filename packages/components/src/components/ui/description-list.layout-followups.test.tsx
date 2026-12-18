@@ -50,21 +50,45 @@ const classes = (el: HTMLElement): string[] => Array.from(el.classList);
 
 describe('DescriptionList layout follow-ups', () => {
   describe('S1 content-sized inline label', () => {
-    it('uses an auto label track and a flexible value track from sm', () => {
+    it('puts a content-sized label and a flexible value in a wrapping row from sm', () => {
       const { pairs, dds } = parts(render(<DescriptionList items={items} />).container);
       for (const pair of pairs) {
-        expect(classes(pair)).toContain('sm:grid-cols-[auto_minmax(0,1fr)]');
+        expect(classes(pair)).toContain('sm:flex-wrap');
         expect(classes(pair)).not.toContain('sm:grid-cols-3');
       }
       for (const dd of dds) expect(classes(dd)).not.toContain('sm:col-span-2');
     });
 
-    it('keeps the content-sized track when valueAlign is end (boundary)', () => {
+    it('keeps the wrapping row when valueAlign is end (boundary)', () => {
       const { pairs } = parts(render(<DescriptionList items={items} valueAlign="end" />).container);
       for (const pair of pairs) {
-        expect(classes(pair)).toContain('sm:grid-cols-[auto_minmax(0,1fr)]');
+        expect(classes(pair)).toContain('sm:flex-wrap');
         expect(classes(pair)).not.toContain('sm:grid-cols-3');
       }
+    });
+
+    it('lets the label wrap first and keeps the longest word of the value (#273)', () => {
+      const { dts, dds } = parts(
+        render(<DescriptionList items={items} valueAlign="end" />).container
+      );
+      for (const dt of dts) {
+        expect(classes(dt)).toEqual(
+          expect.arrayContaining(['sm:max-w-max', 'sm:flex-[1000_1_0%]'])
+        );
+      }
+      for (const dd of dds) {
+        expect(classes(dd)).toEqual(
+          expect.arrayContaining(['sm:min-w-auto', 'sm:max-w-full', 'sm:flex-[1_1_0%]', 'text-end'])
+        );
+      }
+    });
+
+    it('leaves stacked pairs without the inline row classes (#273)', () => {
+      const { dts, dds } = parts(
+        render(<DescriptionList items={items} layout="stacked" />).container
+      );
+      for (const dt of dts) expect(dt.className).toBe('text-sm text-muted-foreground');
+      for (const dd of dds) expect(classes(dd)).not.toContain('sm:min-w-auto');
     });
   });
 
@@ -159,7 +183,7 @@ describe('DescriptionList layout follow-ups', () => {
       expect(classes(dl)).not.toContain('divide-y');
       expect(dl.className).toBe('');
       for (const pair of pairs) {
-        expect(classes(pair)).toContain('sm:grid-cols-[auto_minmax(0,1fr)]');
+        expect(classes(pair)).toContain('sm:flex-wrap');
         expect(classes(pair)).toContain('py-3');
       }
     });
@@ -184,7 +208,7 @@ describe('DescriptionList layout follow-ups', () => {
         expect(classes(pair)).not.toContain('col-span-full');
         expect(classes(pair)).not.toContain('lg:before:bg-border');
         expect(pair.className).toBe(
-          'flex flex-col gap-1 py-3 first:pt-0 last:pb-0 sm:grid sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-4'
+          'flex flex-col gap-1 py-3 first:pt-0 last:pb-0 sm:flex-row sm:flex-wrap sm:gap-x-4'
         );
       }
     });
@@ -201,7 +225,7 @@ describe('DescriptionList layout follow-ups', () => {
       );
       expect(dl.className).toBe('divide-y');
       expect(classes(pairs[0])).not.toContain('col-span-full');
-      expect(classes(pairs[0])).toContain('sm:grid-cols-[auto_minmax(0,1fr)]');
+      expect(classes(pairs[0])).toContain('sm:flex-wrap');
     });
   });
 });

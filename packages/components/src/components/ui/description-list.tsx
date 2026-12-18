@@ -151,21 +151,32 @@ export const DescriptionList = React.forwardRef<HTMLDListElement, DescriptionLis
             'flex flex-col gap-1',
             // Grid gaps space a multi-column list; `min-w-0` lets long values wrap in a narrow track.
             multiColumnClasses ? 'min-w-0' : 'py-3 first:pt-0 last:pb-0',
-            // Content-sized label track + flexible value (replaces a fixed 1/3 + 2/3 split).
-            isInline && 'sm:grid sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-4',
+            // From `sm`, label and value share a wrapping row; see the dt and dd classes.
+            isInline && 'sm:flex-row sm:flex-wrap sm:gap-x-4',
             meta?.spanFull && 'col-span-full',
             meta?.showColumnRule && columnCount && COLUMN_RULE_CLASSES[columnCount]
           );
+          const labelClassName = cn(
+            'text-sm text-muted-foreground',
+            // The label takes the room the value leaves, up to its own width, and wraps first.
+            // Its longest word is its minimum, so the value never paints over it.
+            isInline && 'sm:max-w-max sm:flex-[1000_1_0%]'
+          );
           const valueClassName = cn(
             'min-w-0 break-words text-sm',
-            // An auto start margin pushes the value to the end in both the flex column and the
-            // grid track, block-level children included; `max-w-full` keeps a long value wrapping.
+            // The value keeps its longest word (a badge, an ID) beside the label, or moves under
+            // the label when even a wrapped label leaves no room. `max-w-full` caps that minimum,
+            // so a value wider than the pair wraps on its own line.
+            isInline && 'sm:min-w-auto sm:max-w-full sm:flex-[1_1_0%]',
+            // An auto start margin pushes the value to the end of a flex column, block-level
+            // children included; in the inline row the value fills the rest of the line and
+            // `text-end` aligns it. `max-w-full` keeps a long value wrapping.
             valueAlign === 'end' && 'ms-auto max-w-full text-end'
           );
 
           return (
             <div key={item.key ?? index} className={pairClassName}>
-              <dt className="text-sm text-muted-foreground">{item.label}</dt>
+              <dt className={labelClassName}>{item.label}</dt>
               <dd className={valueClassName}>{isPresent(item.value) ? item.value : emptyValue}</dd>
             </div>
           );
