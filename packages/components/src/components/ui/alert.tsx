@@ -33,13 +33,13 @@ const AlertTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<H
   ({ className, ...props }, ref) => (
     <h5
       ref={ref}
-      // Line height sits on the font-size class and falls back through `--tw-leading`,
-      // so a caller's `text-*` brings its own line height and a caller's `leading-*`
-      // still wins, on every tailwind-merge version (3.7 stopped dropping a separate
-      // `leading-*` when `text-*` follows).
-      // `text-[length:inherit]` keeps the inherited size and only carries the line height.
+      // The default line height is set as `--tw-leading` at zero specificity. Every
+      // Tailwind `text-*` size reads it, so a caller's size keeps the tight line height,
+      // and any `leading-*` replaces it. tailwind-merge has nothing to merge here, so the
+      // result is the same on every version.
+      // `text-[length:inherit]` keeps the inherited size and applies the line height.
       className={cn(
-        'mb-1 text-[length:inherit]/[var(--tw-leading,1)] font-medium tracking-tight',
+        'mb-1 text-[length:inherit]/[var(--tw-leading)] [:where(&)]:[--tw-leading:1] font-medium tracking-tight',
         className
       )}
       {...props}

@@ -9,11 +9,12 @@
  * byte-identical between the two commits). See the Tests artifact for the recording command.
  *
  * - INV-1: default-variant RadioField without the read-only opt-in = fixture HTML, payload and
- *   checked option, byte for byte, over 4 read-only combinations x 2 layouts x 3 validation
- *   states x helper on/off x 2 seeds (96 cases).
+ *   checked option, byte for byte apart from the field Label's #283 class, over 4 read-only
+ *   combinations x 2 layouts x 3 validation states x helper on/off x 2 seeds (96 cases).
  * - INV-3: RadioGroup root (three variants), default item and segmented item = fixture. Card item
  *   and RadioField card (vertical) = fixture after the two class edits in the ledger below, plus
- *   the removal of Radix `required` on RadioField card (D5) when the field is required.
+ *   the removal of Radix `required` on RadioField card (D5) when the field is required, and the
+ *   field Label's #283 class.
  * - INV-9 (runtime half): the named exports of RadioField.tsx, radio-group.tsx and the package
  *   root are the fixture's.
  */
@@ -23,6 +24,7 @@ import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import React from 'react';
 
+import { withLabelClass283Delta } from '../../../__tests__/labelClass283Delta';
 import * as root from '../../../index';
 import * as radioGroupModule from '../../ui/radio-group';
 import { RadioGroup, RadioGroupItem } from '../../ui/radio-group';
@@ -234,10 +236,10 @@ if (RECORD) {
     });
 
     it.each(DEFAULT_CASES.map((c) => [c.key, c.opts] as const))(
-      '%s: same HTML, checked option and payload',
+      '%s: same HTML with the #283 label class, checked option and payload',
       async (key, opts) => {
         const now = await captureField(opts);
-        expect(now.html).toBe(fixture.defaultField[key].html);
+        expect(now.html).toBe(withLabelClass283Delta(fixture.defaultField[key].html));
         expect(now.checked).toEqual(fixture.defaultField[key].checked);
         expect(now.payload).toEqual(fixture.defaultField[key].payload);
         expect(now.html).not.toMatch(/aria-readonly|data-readonly|plan-readonly/);
@@ -268,7 +270,9 @@ if (RECORD) {
         const now = await captureField(opts);
         const before = fixture.cardField[key];
         expect(now.html).toBe(
-          applyRadixBubbleOrder(dropRadixRequired(applyCardLedger(before.html)))
+          withLabelClass283Delta(
+            applyRadixBubbleOrder(dropRadixRequired(applyCardLedger(before.html)))
+          )
         );
         // The reorder actually applied: the fixture has the old order, the render the new one.
         expect(before.html).toContain(RADIX_BUBBLE_STYLE_AT_BASELINE);

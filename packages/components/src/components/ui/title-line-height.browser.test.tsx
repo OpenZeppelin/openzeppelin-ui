@@ -2,10 +2,10 @@
  * Title and label line heights in Chromium with the kit's real stylesheet, issue #283.
  *
  * tailwind-merge 3.7 stopped dropping an earlier `leading-*` when a later `text-*` arrives, so
- * `<DialogTitle className="text-xl">` went from text-xl's own 28px line height to 20px, and
- * `<CardTitle className="text-lg">` (the Address Book card title) from 28px to 18px. Each case
- * runs with the installed tailwind-merge and under both merge rules, so the result must not depend
- * on which version ui-utils resolves. The expected heights are the ones consumers saw before 3.7.
+ * `<DialogTitle className="text-xl">` got a 28px line height on 3.6 and 20px on 3.7. Each case runs
+ * with the installed tailwind-merge and under both merge rules, so the result must not depend on
+ * which version ui-utils resolves. The titles and Label keep a line height equal to their font size
+ * for any caller size, the SidebarSection title keeps 16px, and a caller's `leading-*` wins.
  */
 import '../../__tests__/kit-styles.browser.css';
 
@@ -101,16 +101,19 @@ const CASES: [Subject, string | undefined, string, string][] = [
   ['CardTitle', undefined, '16px', '16px'],
   ['AlertTitle', undefined, '16px', '16px'],
   ['SidebarSection title', undefined, '12px', '16px'],
-  // A size override brings that size's own line height. These are the kit's own call sites.
-  ['DialogTitle', 'flex items-center gap-2 text-xl', '20px', '28px'], // ExecutionConfigDisplay
-  ['CardTitle', 'flex items-center gap-2 text-lg', '18px', '28px'], // AddressBookWidget
-  ['CardTitle', 'text-sm font-medium', '14px', '20px'], // ContractStateWidget
-  ['Label', 'text-sm', '14px', '20px'], // EnumField
-  ['Label', 'text-sm font-medium', '14px', '20px'], // RadioField
-  ['AlertTitle', 'text-sm', '14px', '20px'], // ContractDefinitionSettingsPanel
-  ['AlertTitle', 'mb-1 text-base font-medium', '16px', '24px'], // TransactionStatusDisplay
-  ['SidebarSection title', 'text-sm', '14px', '20px'],
-  // A size without a theme line height inherits it, as before.
+  // A size override keeps the component's line height. These are the kit's own call sites.
+  ['DialogTitle', 'flex items-center gap-2 text-xl', '20px', '20px'], // ExecutionConfigDisplay
+  ['CardTitle', 'flex items-center gap-2 text-lg', '18px', '18px'], // AddressBookWidget
+  ['CardTitle', 'text-sm font-medium', '14px', '14px'], // ContractStateWidget
+  ['Label', 'text-sm', '14px', '14px'], // EnumField
+  ['Label', 'text-sm font-medium', '14px', '14px'], // RadioField
+  ['AlertTitle', 'text-sm', '14px', '14px'], // ContractDefinitionSettingsPanel
+  ['AlertTitle', 'mb-1 text-base font-medium', '16px', '16px'], // TransactionStatusDisplay
+  ['SidebarSection title', 'text-sm', '14px', '16px'],
+  // So does a size behind a variant.
+  ['Label', 'min-[1px]:text-xl', '20px', '20px'],
+  ['DialogTitle', 'min-[1px]:text-xl', '20px', '20px'],
+  // A size without a theme line height inherits it, as Tailwind's own utilities do.
   ['DialogTitle', 'text-[10px]', '10px', '15px'],
   // A leading override still wins, alone or with a size.
   ['DialogTitle', 'leading-relaxed', '18px', '29.25px'],
@@ -120,8 +123,9 @@ const CASES: [Subject, string | undefined, string, string][] = [
   ['SidebarSection title', 'leading-relaxed', '12px', '19.5px'],
   ['DialogTitle', 'text-xl leading-snug', '20px', '27.5px'],
   ['Label', 'text-sm font-medium leading-none', '14px', '14px'], // AddressListField
-  // A size behind a variant brings its own line height too (before, `leading-none` stayed and won).
-  ['Label', 'min-[1px]:text-xl', '20px', '28px'],
+  ['Label', 'min-[1px]:text-xl leading-relaxed', '20px', '32.5px'],
+  // So does a line height given with the size.
+  ['DialogTitle', 'text-xl/7', '20px', '28px'],
 ];
 
 describe.each(RULES)('merge rule: %s', (rule) => {
@@ -144,8 +148,9 @@ describe('a parent line height', () => {
     cleanup();
   });
 
-  // The line height falls back through `--tw-leading`, which Tailwind registers as not inherited.
+  // The line height comes from `--tw-leading`, which Tailwind registers as not inherited.
   it.each([
+    ['DialogTitle', '18px'],
     ['Label', '14px'],
     ['CardTitle', '16px'],
     ['AlertTitle', '16px'],
