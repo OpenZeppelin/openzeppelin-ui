@@ -13,7 +13,6 @@ import { cleanup, render } from '@testing-library/react';
 import { clsx, type ClassValue } from 'clsx';
 import { extendTailwindMerge } from 'tailwind-merge';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import * as React from 'react';
 
 import { SidebarSection } from './sidebar/SidebarSection';
 
