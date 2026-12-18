@@ -89,7 +89,11 @@ const DialogTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
-    className={cn('text-lg leading-none font-semibold tracking-tight', className)}
+    // Line height sits on the font-size class and falls back through `--tw-leading`,
+    // so a caller's `text-*` brings its own line height and a caller's `leading-*`
+    // still wins, on every tailwind-merge version (3.7 stopped dropping a separate
+    // `leading-*` when `text-*` follows).
+    className={cn('text-lg/[var(--tw-leading,1)] font-semibold tracking-tight', className)}
     {...props}
   />
 ));

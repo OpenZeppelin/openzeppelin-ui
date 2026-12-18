@@ -12,7 +12,11 @@ const Label = React.forwardRef<HTMLLabelElement, LabelProps>(({ className, ...pr
     <LabelPrimitive.Root
       ref={ref}
       data-slot="label"
-      className={cn('text-sm leading-none font-medium', className)}
+      // Line height sits on the font-size class and falls back through `--tw-leading`,
+      // so a caller's `text-*` brings its own line height and a caller's `leading-*`
+      // still wins, on every tailwind-merge version (3.7 stopped dropping a separate
+      // `leading-*` when `text-*` follows).
+      className={cn('text-sm/[var(--tw-leading,1)] font-medium', className)}
       {...props}
     />
   );

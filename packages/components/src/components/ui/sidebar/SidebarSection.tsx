@@ -31,7 +31,11 @@ export function SidebarSection({
       {title && (
         <div
           className={cn(
-            'text-muted-foreground text-xs font-semibold leading-4 mb-1',
+            // Line height sits on the font-size class and falls back through `--tw-leading`,
+            // so a caller's `text-*` brings its own line height and a caller's `leading-*`
+            // still wins, on every tailwind-merge version (3.7 stopped dropping a separate
+            // `leading-*` when `text-*` follows).
+            'text-muted-foreground text-xs/[var(--tw-leading,calc(var(--spacing)*4))] font-semibold mb-1',
             titleClassName
           )}
         >

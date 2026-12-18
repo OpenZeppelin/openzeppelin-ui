@@ -15,6 +15,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import React from 'react';
 import { useForm, type UseFormReturn } from 'react-hook-form';
 
+import { withLabelClass283Delta } from '../../../__tests__/labelClass283Delta';
 import type { ReadOnlyMode } from '../BaseField';
 import baseline from './readonly-mode.sf19-baseline.6f66ff2eb.json';
 import {
@@ -38,7 +39,17 @@ interface BaselineCase {
   payloadHasName: boolean;
 }
 type ReadOnlyKey = 'absent' | 'false' | 'true';
-const BASELINE = baseline as Record<FieldKey, Record<ReadOnlyKey, BaselineCase>>;
+/** The recorded baseline with #283's Label class change applied. */
+const BASELINE = Object.fromEntries(
+  Object.entries(baseline as Record<FieldKey, Record<ReadOnlyKey, BaselineCase>>).map(
+    ([field, cases]) => [
+      field,
+      Object.fromEntries(
+        Object.entries(cases).map(([k, c]) => [k, { ...c, html: withLabelClass283Delta(c.html) }])
+      ),
+    ]
+  )
+) as Record<FieldKey, Record<ReadOnlyKey, BaselineCase>>;
 
 const READONLY_VALUES: ReadonlyArray<[ReadOnlyKey, boolean | undefined]> = [
   ['absent', undefined],
