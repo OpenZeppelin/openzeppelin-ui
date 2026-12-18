@@ -1,4 +1,4 @@
-import { Coins, FileText, Home, Menu, Settings, Users } from 'lucide-react';
+import { Coins, FileText, Home, Menu, Settings, SlidersHorizontal, Users } from 'lucide-react';
 import { useState, type ReactElement } from 'react';
 
 import {
@@ -15,6 +15,11 @@ import { DemoSection } from './DemoSection';
 const BADGE_PLACEMENTS = [
   { placement: 'inline', title: 'Inline (default)' },
   { placement: 'below', title: 'Below' },
+] as const;
+
+const COLLAPSE_INDICATORS = [
+  { indicator: 'chevron', title: 'Chevron (default)' },
+  { indicator: 'icon-swap', title: 'Icon swap' },
 ] as const;
 
 /**
@@ -378,6 +383,58 @@ function AppLayout() {
               <SidebarButton size="small">Nested Item 3</SidebarButton>
             </div>
           </SidebarGroup>
+        </div>
+      </div>
+
+      {/* Sidebar Group collapse indicator */}
+      <div className="space-y-4">
+        <h3 className="text-lg font-medium">Collapse indicator</h3>
+        <p className="text-muted-foreground text-sm">
+          By default a group draws the chevron next to its icon. Pass{' '}
+          <code>collapseIndicator=&quot;icon-swap&quot;</code> to show only the icon; hover the row
+          or reach it with Tab and the chevron takes the icon&apos;s place, rotated when open. A
+          group without an icon keeps the chevron.
+        </p>
+        <div className="flex flex-wrap gap-4">
+          {COLLAPSE_INDICATORS.map(({ indicator, title }) => (
+            <div
+              key={indicator}
+              data-testid={`sidebar-group-indicator-${indicator}`}
+              className="bg-sidebar shrink-0 rounded-lg border px-8 py-4"
+              style={{ width: 289 }}
+            >
+              <SidebarSection title={title}>
+                <nav className="flex flex-col gap-1">
+                  <SidebarGroup
+                    title="Controls"
+                    icon={<SlidersHorizontal className="size-4" />}
+                    collapseIndicator={indicator}
+                  >
+                    <div className="flex flex-col gap-0.5">
+                      <SidebarButton size="small">Pause</SidebarButton>
+                      <SidebarButton size="small">Freeze</SidebarButton>
+                    </div>
+                  </SidebarGroup>
+                  <SidebarGroup
+                    title="Settings"
+                    icon={<Settings className="size-4" />}
+                    collapseIndicator={indicator}
+                    defaultOpen
+                  >
+                    <div className="flex flex-col gap-0.5">
+                      <SidebarButton size="small">Profile</SidebarButton>
+                      <SidebarButton size="small">Security</SidebarButton>
+                    </div>
+                  </SidebarGroup>
+                  <SidebarGroup title="No icon" collapseIndicator={indicator}>
+                    <div className="flex flex-col gap-0.5">
+                      <SidebarButton size="small">Nested Item</SidebarButton>
+                    </div>
+                  </SidebarGroup>
+                </nav>
+              </SidebarSection>
+            </div>
+          ))}
         </div>
       </div>
     </DemoSection>
