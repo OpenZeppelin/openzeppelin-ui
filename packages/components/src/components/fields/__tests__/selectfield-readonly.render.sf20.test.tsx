@@ -12,6 +12,7 @@ import { act, cleanup, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
+import { withLabelClass283Delta } from '../../../__tests__/labelClass283Delta';
 import baselineA66 from './selectfield-readonly.sf20-baseline.a66d72dd0.json';
 import baseline from './selectfield-readonly.sf20-baseline.a66d72dd0.radix-select-2.3.3.json';
 import {
@@ -34,9 +35,23 @@ import {
   type SwitchProps,
 } from './selectfield-readonly.sf20-kit';
 
-const BASE: Record<string, CaseSnapshot> = baseline.cases;
+/** The Radix 2.3.3 re-record with #283's Label class change applied. */
+const BASE: Record<string, CaseSnapshot> = Object.fromEntries(
+  Object.entries(baseline.cases as Record<string, CaseSnapshot>).map(([k, c]) => [
+    k,
+    withLabelClass283(c),
+  ])
+);
 /** The original capture on Radix select 2.2.6, kept frozen so the upgrade delta stays reviewable. */
 const BASE_A66: Record<string, CaseSnapshot> = baselineA66.cases;
+
+function withLabelClass283(base: CaseSnapshot): CaseSnapshot {
+  return {
+    ...base,
+    html: withLabelClass283Delta(base.html),
+    visibleHtml: withLabelClass283Delta(base.visibleHtml),
+  };
+}
 
 /**
  * SF-32 moved @radix-ui/react-select 2.2.6 → 2.3.3. The dev accepted two upstream deltas for the
@@ -81,9 +96,11 @@ describe('INV-1: default mode equals the pre-SF-20 SelectField (a66d72dd0)', () 
     expect(Object.keys(BASE).sort()).toStrictEqual(INV1_CASES.map((c) => c.key).sort());
   });
 
-  it('the Radix 2.3.3 re-record equals a66d72dd0 plus exactly U-10 (all cases) and U-8 (no value)', () => {
+  it('the Radix 2.3.3 re-record equals a66d72dd0 plus exactly U-10 (all cases) and U-8 (no value), with #283 applied to both', () => {
     for (const key of Object.keys(BASE_A66)) {
-      expect(BASE[key], key).toStrictEqual(withRadixSelect233Delta(BASE_A66[key] as CaseSnapshot));
+      expect(BASE[key], key).toStrictEqual(
+        withLabelClass283(withRadixSelect233Delta(BASE_A66[key] as CaseSnapshot))
+      );
     }
     // U-8 lands on exactly the no-value cases: `empty`, and `error+helper` (which renders empty).
     const u8 = Object.keys(BASE).filter((k) =>

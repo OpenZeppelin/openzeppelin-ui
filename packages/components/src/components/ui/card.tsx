@@ -29,7 +29,12 @@ function CardTitle({ className, ...props }: React.ComponentProps<'div'>): JSX.El
   return (
     <div
       data-slot="card-title"
-      className={cn('leading-none font-semibold', className)}
+      // Line height sits on the font-size class and falls back through `--tw-leading`,
+      // so a caller's `text-*` brings its own line height and a caller's `leading-*`
+      // still wins, on every tailwind-merge version (3.7 stopped dropping a separate
+      // `leading-*` when `text-*` follows).
+      // `text-[length:inherit]` keeps the inherited size and only carries the line height.
+      className={cn('text-[length:inherit]/[var(--tw-leading,1)] font-semibold', className)}
       {...props}
     />
   );

@@ -21,6 +21,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import React from 'react';
 import { useForm, type UseFormReturn } from 'react-hook-form';
 
+import { withLabelClass283Delta } from '../../../__tests__/labelClass283Delta';
 import type { ReadOnlyMode } from '../BaseField';
 import { TextAreaField } from '../TextAreaField';
 import { TextField } from '../TextField';
@@ -43,7 +44,17 @@ interface FixtureCase {
     attributeNames: string[];
   };
 }
-const FIXTURE = fixture as Record<ModeKey, Record<ReadOnlyKey, FixtureCase>>;
+/** The recorded fixture with #283's Label class change applied. */
+const FIXTURE = Object.fromEntries(
+  Object.entries(fixture as Record<ModeKey, Record<ReadOnlyKey, FixtureCase>>).map(
+    ([mode, cases]) => [
+      mode,
+      Object.fromEntries(
+        Object.entries(cases).map(([k, c]) => [k, { ...c, html: withLabelClass283Delta(c.html) }])
+      ),
+    ]
+  )
+) as Record<ModeKey, Record<ReadOnlyKey, FixtureCase>>;
 
 const MODES: ReadonlyArray<[ModeKey, ReadOnlyMode | undefined]> = [
   ['absent', undefined],

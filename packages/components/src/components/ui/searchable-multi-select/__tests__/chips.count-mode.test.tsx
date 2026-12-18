@@ -18,6 +18,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import * as React from 'react';
 import { useForm, type FieldValues } from 'react-hook-form';
 
+import { withLabelClass283Delta } from '../../../../__tests__/labelClass283Delta';
 import { SearchableMultiSelectField } from '../../../fields/SearchableMultiSelectField';
 import { SearchableMultiSelect } from '../index';
 import baseline from './count-mode.baseline.ea772c0cf.json';
@@ -155,7 +156,13 @@ const CASES: readonly Case[] = [
   },
 ];
 
-const BASELINE = baseline as Record<string, string>;
+/** The recorded baseline with #283's Label class change applied. */
+const BASELINE = Object.fromEntries(
+  Object.entries(baseline as Record<string, string>).map(([k, html]) => [
+    k,
+    withLabelClass283Delta(html),
+  ])
+);
 
 describe('count mode renders the same DOM as before chips mode', () => {
   if (RECORD) {

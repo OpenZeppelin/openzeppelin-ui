@@ -315,6 +315,42 @@ const [open, setOpen] = useState(false);
           </DialogContent>
         </Dialog>
       </div>
+
+      {/* Custom Title Size */}
+      <div className="space-y-4">
+        <h3 className="text-lg font-medium">Custom Title Size</h3>
+        <p className="text-muted-foreground text-sm">
+          A text size passed to DialogTitle or Label brings that size&apos;s own line height.
+        </p>
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button variant="outline">
+              <Settings className="mr-2 h-4 w-4" />
+              Execution Settings
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2 text-xl">
+                <Settings className="h-5 w-5 shrink-0" />
+                Execution Configuration for Contract Deployment
+              </DialogTitle>
+              <DialogDescription>
+                Choose how transactions from this form are signed and sent.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-2 py-4">
+              <Label htmlFor="relayer" className="text-sm">
+                Relayer Endpoint
+              </Label>
+              <Input id="relayer" placeholder="https://..." />
+            </div>
+            <DialogFooter>
+              <Button>Save</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
     </DemoSection>
   );
 }
