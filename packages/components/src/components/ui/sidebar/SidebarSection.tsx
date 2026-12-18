@@ -35,7 +35,7 @@ export function SidebarSection({
             // so a caller's `text-*` brings its own line height and a caller's `leading-*`
             // still wins, on every tailwind-merge version (3.7 stopped dropping a separate
             // `leading-*` when `text-*` follows).
-            'text-muted-foreground text-xs/[var(--tw-leading,1rem)] font-semibold mb-1',
+            'text-muted-foreground text-xs/[var(--tw-leading,calc(var(--spacing)*4))] font-semibold mb-1',
             titleClassName
           )}
         >

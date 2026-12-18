@@ -121,6 +121,8 @@ const CASES: [Subject, string | undefined, string, string][] = [
   ['SidebarSection title', 'leading-relaxed', '12px', '19.5px'],
   ['DialogTitle', 'text-xl leading-snug', '20px', '27.5px'],
   ['Label', 'text-sm font-medium leading-none', '14px', '14px'], // AddressListField
+  // A size behind a variant brings its own line height too (before, `leading-none` stayed and won).
+  ['Label', 'min-[1px]:text-xl', '20px', '28px'],
 ];
 
 describe.each(RULES)('merge rule: %s', (rule) => {
@@ -144,8 +146,13 @@ describe('a parent line height', () => {
   });
 
   // The line height falls back through `--tw-leading`, which Tailwind registers as not inherited.
-  it.each(['Label', 'CardTitle', 'AlertTitle'] as Subject[])('does not reach %s', (subject) => {
+  it.each([
+    ['Label', '14px'],
+    ['CardTitle', '16px'],
+    ['AlertTitle', '16px'],
+    ['SidebarSection title', '16px'],
+  ] as [Subject, string][])('does not reach %s', (subject, lineHeight) => {
     const style = getComputedStyle(renderSubject(subject, undefined, 'leading-relaxed'));
-    expect(style.lineHeight).toBe(style.fontSize);
+    expect(style.lineHeight).toBe(lineHeight);
   });
 });
