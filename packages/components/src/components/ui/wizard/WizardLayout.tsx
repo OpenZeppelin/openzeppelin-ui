@@ -10,9 +10,19 @@ import {
 import { cn } from '@openzeppelin/ui-utils';
 
 import { Button } from '../button';
-import { getSafeStepIndex, useFurthestStepIndex, useScrollableWizardStepTracking } from './hooks';
+import {
+  getSafeStepIndex,
+  useFitsSideRail,
+  useFurthestStepIndex,
+  useScrollableWizardStepTracking,
+} from './hooks';
 import { WizardNavigation } from './WizardNavigation';
-import type { StepStatus, WizardStepDef, WizardStepLabelInfo } from './WizardStepper';
+import type {
+  StepStatus,
+  WizardStepDef,
+  WizardStepLabelInfo,
+  WizardStepperProps,
+} from './WizardStepper';
 import { WizardStepper } from './WizardStepper';
 
 export type { StepStatus, WizardStepDef };
@@ -92,6 +102,9 @@ export interface WizardLayoutProps {
    * - `'vertical'` — Vertical sidebar stepper, one step visible at a time (paged).
    * - `'horizontal'` — Horizontal top stepper, one step visible at a time (paged).
    * - `'scrollable'` — Vertical sidebar stepper, all steps on a single scrollable page.
+   *
+   * Below 768px (Tailwind's `md`) `'vertical'` and `'scrollable'` show the horizontal
+   * stepper above the step body instead of the sidebar, so the body gets the full width.
    */
   variant?: 'vertical' | 'horizontal' | 'scrollable';
   /**
@@ -158,6 +171,7 @@ function PagedLayout({
 }: WizardLayoutProps & { variant: 'vertical' | 'horizontal' }) {
   const safeIndex = getSafeStepIndex(steps.length, currentStepIndex);
   const resolvedFurthestStepIndex = useFurthestStepIndex(safeIndex, furthestStepIndexProp);
+  const fitsSideRail = useFitsSideRail();
   const stepBodyScrollRef = useRef<HTMLDivElement>(null);
 
   // Paged variants use an inner `overflow-y-auto` body; the document does not scroll.
@@ -216,53 +230,18 @@ function PagedLayout({
     />
   );
 
-  const footer = (
-    <div className="shrink-0 border-t border-border bg-background px-8 py-4">
-      <div className="mx-auto max-w-5xl">{navigation}</div>
-    </div>
-  );
-
-  if (variant === 'vertical') {
-    return (
-      <div className={cn('flex h-full gap-6', className)}>
-        <div className="w-[220px] shrink-0 py-6 pl-6">
-          <WizardStepper
-            variant="vertical"
-            steps={stepDefs}
-            currentStepIndex={safeIndex}
-            furthestStepIndex={resolvedFurthestStepIndex}
-            onStepClick={onStepChange}
-            getStepLabel={getStepLabel}
-            className="h-full"
-          />
-        </div>
-
-        <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-          <div ref={stepBodyScrollRef} className="flex-1 overflow-y-auto p-8">
-            <div className="mx-auto max-w-5xl">
-              {header}
-              {currentStep?.component}
-            </div>
-          </div>
-          {footer}
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className={cn('flex h-full flex-col', className)}>
-      <div className="shrink-0 p-6 pb-0">
-        <WizardStepper
-          variant="horizontal"
-          steps={stepDefs}
-          currentStepIndex={safeIndex}
-          furthestStepIndex={resolvedFurthestStepIndex}
-          onStepClick={onStepChange}
-          getStepLabel={getStepLabel}
-        />
-      </div>
-
+    <StepperFrame
+      placement={variant === 'vertical' && fitsSideRail ? 'side' : 'top'}
+      stepper={{
+        steps: stepDefs,
+        currentStepIndex: safeIndex,
+        furthestStepIndex: resolvedFurthestStepIndex,
+        onStepClick: onStepChange,
+        getStepLabel,
+      }}
+      className={className}
+    >
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <div ref={stepBodyScrollRef} className="flex-1 overflow-y-auto p-8">
           <div className="mx-auto max-w-5xl">
@@ -270,9 +249,11 @@ function PagedLayout({
             {currentStep?.component}
           </div>
         </div>
-        {footer}
+        <div className="shrink-0 border-t border-border bg-background px-8 py-4">
+          <div className="mx-auto max-w-5xl">{navigation}</div>
+        </div>
       </div>
-    </div>
+    </StepperFrame>
   );
 }
 
@@ -311,6 +292,7 @@ function ScrollableLayout({
   | 'className'
 >) {
   const instanceId = useId();
+  const fitsSideRail = useFitsSideRail();
   const scrollRef = useRef<HTMLDivElement>(null);
   const sectionId = useCallback(
     (stepId: string) => `wizard-section-${instanceId}-${stepId}`,
@@ -337,20 +319,18 @@ function ScrollableLayout({
   const showScrollableFooter = showScrollableSecondary || showScrollablePrimary;
 
   return (
-    <div className={cn('flex h-full gap-6', className)}>
-      <div className="w-[220px] shrink-0 py-6 pl-6">
-        <WizardStepper
-          variant="vertical"
-          steps={stepDefs}
-          currentStepIndex={activeIndex}
-          furthestStepIndex={furthestStepIndex}
-          onStepClick={scrollToSection}
-          freeNavigation
-          getStepLabel={getStepLabel}
-          className="h-full"
-        />
-      </div>
-
+    <StepperFrame
+      placement={fitsSideRail ? 'side' : 'top'}
+      stepper={{
+        steps: stepDefs,
+        currentStepIndex: activeIndex,
+        furthestStepIndex,
+        onStepClick: scrollToSection,
+        freeNavigation: true,
+        getStepLabel,
+      }}
+      className={className}
+    >
       <div ref={scrollRef} className="flex min-w-0 flex-1 flex-col overflow-y-auto p-8">
         {header}
         <div className="space-y-12">
@@ -381,6 +361,48 @@ function ScrollableLayout({
           </div>
         )}
       </div>
+    </StepperFrame>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Stepper placement
+// ---------------------------------------------------------------------------
+
+/**
+ * Puts the stepper beside the step body (`side`, the vertical card rail) or above it (`top`,
+ * the horizontal stepper). Both placements render the same tree shape, so crossing the
+ * breakpoint (e.g. rotating a phone) swaps only the stepper and keeps the step body mounted,
+ * with its form state and scroll position.
+ */
+function StepperFrame({
+  placement,
+  stepper,
+  className,
+  children,
+}: {
+  placement: 'side' | 'top';
+  stepper: Omit<WizardStepperProps, 'variant' | 'className'>;
+  className?: string;
+  children: ReactNode;
+}) {
+  if (placement === 'side') {
+    return (
+      <div className={cn('flex h-full gap-6', className)}>
+        <div className="w-[220px] shrink-0 py-6 pl-6">
+          <WizardStepper {...stepper} variant="vertical" className="h-full" />
+        </div>
+        {children}
+      </div>
+    );
+  }
+
+  return (
+    <div className={cn('flex h-full flex-col', className)}>
+      <div className="shrink-0 p-6 pb-0">
+        <WizardStepper {...stepper} variant="horizontal" />
+      </div>
+      {children}
     </div>
   );
 }

@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type RefObject,
+} from 'react';
 
 interface StepWithId {
   id: string;
@@ -40,6 +47,41 @@ export function useFurthestStepIndex(
   }, [currentStepIndex]);
 
   return controlledFurthestStepIndex ?? internalFurthestStepIndex;
+}
+
+// Tailwind's `md` breakpoint. Below it a 220px side rail leaves the step body too narrow to use.
+const SIDE_RAIL_MEDIA_QUERY = '(min-width: 768px)';
+
+function subscribeToSideRailQuery(onChange: () => void) {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return () => {};
+  const query = window.matchMedia(SIDE_RAIL_MEDIA_QUERY);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+}
+
+function getSideRailSnapshot() {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return true;
+  return window.matchMedia(SIDE_RAIL_MEDIA_QUERY).matches;
+}
+
+// Without a viewport to measure (server render, jsdom) keep the side rail, the layout these
+// variants have always rendered.
+function getSideRailServerSnapshot() {
+  return true;
+}
+
+/**
+ * Whether the viewport is wide enough for the side step rail.
+ *
+ * This is decided in JS rather than with responsive classes so that only one stepper is in the
+ * DOM: two copies toggled by CSS would give consumers' DOM tests duplicate step buttons.
+ */
+export function useFitsSideRail() {
+  return useSyncExternalStore(
+    subscribeToSideRailQuery,
+    getSideRailSnapshot,
+    getSideRailServerSnapshot
+  );
 }
 
 /**
