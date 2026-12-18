@@ -4,8 +4,18 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
+import type { BrowserCommand } from 'vitest/node';
 
 const pkg = JSON.parse(readFileSync('./package.json', 'utf-8'));
+
+/**
+ * Lets a suite run under `prefers-reduced-motion: reduce` through the real media query, so a
+ * `motion-reduce:` utility is tested as the browser applies it. Call it from a test through
+ * `commands.emulateReducedMotion(true | false)` from `vitest/browser`.
+ */
+const emulateReducedMotion: BrowserCommand<[reduce: boolean]> = async (ctx, reduce) => {
+  await ctx.page.emulateMedia({ reducedMotion: reduce ? 'reduce' : 'no-preference' });
+};
 
 /**
  * Browser suite (Chromium / Playwright). Not used by `pnpm test` (jsdom).
@@ -34,6 +44,7 @@ export default defineConfig({
       provider: playwright(),
       headless: true,
       instances: [{ browser: 'chromium' }],
+      commands: { emulateReducedMotion },
     },
   },
 });
