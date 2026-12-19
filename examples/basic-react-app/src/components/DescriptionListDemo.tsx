@@ -1,8 +1,9 @@
-import { AddressDisplay, DescriptionList } from '@openzeppelin/ui-components';
+import { AddressDisplay, Badge, DescriptionList } from '@openzeppelin/ui-components';
 
 import { DemoSection } from './DemoSection';
 
 const REVIEW_ADDRESS = '0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb0';
+const REVIEW_TX_HASH = '0x5c504ed432cb51138bcf09aa5e8a410dd4a1e204ef84bfed1be16dfba1b22060';
 
 /**
  * Demonstrates DescriptionList on a review screen, with a composed AddressDisplay value,
@@ -107,6 +108,42 @@ export function DescriptionListDemo(): React.ReactElement {
               { label: 'Total', value: <strong>1,250.00 USDC + 0.0021 ETH</strong> },
             ]}
           />
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        <h3 className="text-lg font-medium">Narrow cards, values at the end</h3>
+        <div
+          className="grid grid-cols-3 items-start gap-4"
+          data-testid="description-list-narrow-inline"
+        >
+          <div className="rounded-lg border p-4">
+            <DescriptionList
+              valueAlign="end"
+              items={[
+                { label: 'Identity standard', value: 'ONCHAINID' },
+                { label: 'Holder requirements', value: 'KYC' },
+              ]}
+            />
+          </div>
+          <div className="rounded-lg border p-4">
+            <DescriptionList
+              valueAlign="end"
+              items={[
+                { label: 'Trading accounts', value: 'One per customer' },
+                { label: 'Token contract', value: <Badge label="Recorded · deployed later" /> },
+              ]}
+            />
+          </div>
+          <div className="max-w-56 rounded-lg border p-4">
+            <DescriptionList
+              valueAlign="end"
+              items={[
+                { label: 'Status', value: <Badge label="Recorded · deployed later" /> },
+                { label: 'Transaction', value: REVIEW_TX_HASH },
+              ]}
+            />
+          </div>
         </div>
       </div>
 
