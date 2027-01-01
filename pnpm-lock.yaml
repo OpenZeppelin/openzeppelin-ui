@@ -110,10 +110,10 @@ importers:
         version: 1.9.5(@stellar/stellar-base@14.1.0)(bufferutil@4.1.0)(near-api-js@5.1.1)(typescript@5.9.3)(utf-8-validate@5.0.10)
       '@openzeppelin/adapter-evm':
         specifier: ^6.1.1
-        version: 6.1.1(ac845a6bf0d15e39a88c0fd5a2102010)
+        version: 6.1.1(b8daaf7b8ca5de517b2f2660391cdcc5)
       '@openzeppelin/adapter-stellar':
         specifier: ^7.1.0
-        version: 7.1.0(@openzeppelin/ui-components@packages+components)(@openzeppelin/ui-types@packages+types)(@openzeppelin/ui-utils@packages+utils)(bufferutil@4.1.0)(near-api-js@5.1.1)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.79.0(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@5.0.10)
+        version: 7.1.0(@openzeppelin/ui-components@packages+components)(@openzeppelin/ui-types@packages+types)(@openzeppelin/ui-utils@packages+utils)(bufferutil@4.1.0)(near-api-js@5.1.1)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.94.0(@types/react@19.2.8)(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@5.0.10)
       '@openzeppelin/ui-components':
         specifier: workspace:^
         version: link:../../packages/components
@@ -163,8 +163,8 @@ importers:
         specifier: ^19.3.1
         version: 19.3.1(react@19.3.1)
       react-hook-form:
-        specifier: ^7.79.0
-        version: 7.79.0(react@19.3.1)
+        specifier: ^7.94.0
+        version: 7.94.0(@types/react@19.2.8)(react@19.3.1)
       react-syntax-highlighter:
         specifier: ^15.6.1
         version: 15.6.6(react@19.3.1)
@@ -183,7 +183,7 @@ importers:
     devDependencies:
       '@openzeppelin/adapters-vite':
         specifier: ^17.0.0
-        version: 17.0.0(@openzeppelin/adapter-evm@6.1.1(ac845a6bf0d15e39a88c0fd5a2102010))(@openzeppelin/adapter-stellar@7.1.0(@openzeppelin/ui-components@packages+components)(@openzeppelin/ui-types@packages+types)(@openzeppelin/ui-utils@packages+utils)(bufferutil@4.1.0)(near-api-js@5.1.1)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.79.0(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@5.0.10))(vite@7.3.8(@types/node@22.19.15)(jiti@2.6.1)(lightningcss@1.30.2)(yaml@2.9.1))
+        version: 17.0.0(@openzeppelin/adapter-evm@6.1.1(b8daaf7b8ca5de517b2f2660391cdcc5))(@openzeppelin/adapter-stellar@7.1.0(@openzeppelin/ui-components@packages+components)(@openzeppelin/ui-types@packages+types)(@openzeppelin/ui-utils@packages+utils)(bufferutil@4.1.0)(near-api-js@5.1.1)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.94.0(@types/react@19.2.8)(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@5.0.10))(vite@7.3.8(@types/node@22.19.15)(jiti@2.6.1)(lightningcss@1.30.2)(yaml@2.9.1))
       '@tailwindcss/vite':
         specifier: ^4.1.11
         version: 4.1.18(vite@7.3.8(@types/node@22.19.15)(jiti@2.6.1)(lightningcss@1.30.2)(yaml@2.9.1))
@@ -304,7 +304,7 @@ importers:
         version: 3.14.13(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@uiw/react-textarea-code-editor':
         specifier: ^3.1.1
-        version: 3.1.1(@babel/runtime@7.29.16)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 3.1.1(@babel/runtime@7.29.20)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@web3icons/react':
         specifier: ^4.0.26
         version: 4.1.10(react@19.3.1)(typescript@5.9.3)
@@ -336,8 +336,8 @@ importers:
         specifier: ^9.12.0
         version: 9.13.0(react@19.3.1)
       react-hook-form:
-        specifier: ^7.79.0
-        version: 7.79.0(react@19.3.1)
+        specifier: ^7.94.0
+        version: 7.94.0(@types/react@19.2.8)(react@19.3.1)
       sonner:
         specifier: ^2.0.7
         version: 2.0.7(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -487,7 +487,7 @@ importers:
     dependencies:
       '@hookform/resolvers':
         specifier: ^4.1.3
-        version: 4.1.3(react-hook-form@7.79.0(react@19.3.1))
+        version: 4.1.3(react-hook-form@7.94.0(@types/react@19.2.8)(react@19.3.1))
       '@openzeppelin/ui-components':
         specifier: workspace:^
         version: link:../components
@@ -528,8 +528,8 @@ importers:
         specifier: ^19.3.1
         version: 19.3.1(react@19.3.1)
       react-hook-form:
-        specifier: ^7.79.0
-        version: 7.79.0(react@19.3.1)
+        specifier: ^7.94.0
+        version: 7.94.0(@types/react@19.2.8)(react@19.3.1)
       tailwind-merge:
         specifier: ^3.6.0
         version: 3.6.0
@@ -701,6 +701,10 @@ packages:
     resolution: {integrity: sha512-JYgintcMjRiCvS8mMECzaEn+m3PfoQiyqukOMCCVQtoJGYJw8j/8LBJEiqkHLkfwCcs74E3pbAUFNg7d9VNJ+Q==}
     engines: {node: '>=6.9.0'}
 
+  '@babel/code-frame@7.29.20':
+    resolution: {integrity: sha512-ftjFDL2cqMzvvK/x59SijatQjZM4E3T3bPdE7SyLerjEKvoVwQ6KZHGNqadPM75GWCIWNf6oH5HhF+0zP1bVIA==}
+    engines: {node: '>=6.9.0'}
+
   '@babel/code-frame@7.29.7':
     resolution: {integrity: sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw==}
     engines: {node: '>=6.9.0'}
@@ -759,6 +763,10 @@ packages:
     resolution: {integrity: sha512-qSs4ifwzKJSV39ucNjsvc6WVHs6b7S03sOh2OcHF9UHfVPqWWALUsNUVzhSBiItjRZoLHx7nIarVjqKVusUZ1Q==}
     engines: {node: '>=6.9.0'}
 
+  '@babel/helper-validator-identifier@7.29.20':
+    resolution: {integrity: sha512-k1kpe/n+l8pQW3pgxjRZQbnesfk1DSQpVV7pQ98VEe0EtK4LD79cFg576z6epzA/5WsKv5Gm866TD2tkH2+kvA==}
+    engines: {node: '>=6.9.0'}
+
   '@babel/helper-validator-identifier@7.29.7':
     resolution: {integrity: sha512-qehxGkRj55h/ff8EMaJ+cYhyaKlHIxqYDn682wQD7RNp9UujOQsHog2uS0r2vzr4pW+sXf90NeeayjcNaX3fFg==}
     engines: {node: '>=6.9.0'}
@@ -813,6 +821,10 @@ packages:
 
   '@babel/runtime@7.29.16':
     resolution: {integrity: sha512-LKBjGopxrQE0aFucNL69OyyyF143MOWUULEOftU3oCgyD35Sy84UUpVnt/sNvTb7ZmCyALSt7om+fojlW35zYQ==}
+    engines: {node: '>=6.9.0'}
+
+  '@babel/runtime@7.29.20':
+    resolution: {integrity: sha512-Q7uQeXR2XfuvErVZpkPQR71QDIuQ7jNCDgERD8JWLWyREcNj3MGHnt8DMstJPlCnwx5SwNcDsg7ZB/5GqcW+LQ==}
     engines: {node: '>=6.9.0'}
 
   '@babel/template@7.28.6':
@@ -1571,6 +1583,10 @@ packages:
 
   '@noble/hashes@1.8.0':
     resolution: {integrity: sha512-jCs9ldd7NwzpgXDIf6P3+NrHh9/sD6CQdxHyjQI+h/6rDNo88ypBxxz45UDuZHz9r3tNz7N/VInSVoVdtXEI4A==}
+    engines: {node: ^14.21.3 || >=16}
+
+  '@noble/hashes@1.8.2':
+    resolution: {integrity: sha512-VikVyIydzTgljeRv24Tm3dC6OlUzV9maz6WNtXgNsXXqSWsLggZ5SiVRjnIOuPIscCxpV/8PszvRW2mpsVgKBA==}
     engines: {node: ^14.21.3 || >=16}
 
   '@noble/hashes@2.5.0':
@@ -2753,6 +2769,7 @@ packages:
 
   '@stellar/freighter-api@5.0.0':
     resolution: {integrity: sha512-MydzLg+WpSzmws24uUs4mVME2LPN8xhUWkwyGEP0N1Hr519swC6I/W7K6cdVBzghBiVv7f/vvGFNT+0p1a33Vg==}
+    deprecated: '@stellar/freighter-api is deprecated. Use @stellar/varial-sdk for new features. Bug fixes continue for now.'
 
   '@stellar/js-xdr@3.1.2':
     resolution: {integrity: sha512-VVolPL5goVEIsvuGqDc5uiKxV03lzfWdvYg1KikvwheDmTBO68CKDji3bAZ/kppZrx5iTA8z3Ld5yuytcvhvOQ==}
@@ -5588,11 +5605,15 @@ packages:
     peerDependencies:
       react: ^19.3.1
 
-  react-hook-form@7.79.0:
-    resolution: {integrity: sha512-mhYp/MTmXvzYX6AJcJVko0rktoIhhmRnEouObj4wF5i/tCttgJvnp1+9wRkpITZjDTqpo4IOSJqu0dBlPlV/Lw==}
+  react-hook-form@7.94.0:
+    resolution: {integrity: sha512-ebG11u+E3Lu652Gvm5aoX6UjUnbXttjXfdUWMPYnrw8qzEnYHvicgruSyX0ITOxhKABm6Mzaswbe568ZUzDvEA==}
     engines: {node: '>=18.0.0'}
     peerDependencies:
+      '@types/react': '*'
       react: ^16.8.0 || ^17 || ^18 || ^19
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
 
   react-is@16.13.1:
     resolution: {integrity: sha512-24e6ynE2H+OKt4kqsOvNd8kBpV65zoxbA4BVsEOB3ARVWQki/DHzaUoC5KuON/BiccDaCCTZBuOcfZs70kR8bQ==}
@@ -5751,6 +5772,7 @@ packages:
 
   rpc-websockets@9.3.2:
     resolution: {integrity: sha512-VuW2xJDnl1k8n8kjbdRSWawPRkwaVqUQNjE1TdeTawf0y0abGhtVJFTXCLfgpgGDBkO/Fj6kny8Dc/nvOW78MA==}
+    deprecated: This version is deprecated. Please upgrade to rpc-websockets@10.
 
   rrweb-cssom@0.8.0:
     resolution: {integrity: sha512-guoltQEx+9aMf2gDZ0s62EcV8lsXR+0w8915TC3ITdn2YueuNjdAYh/levpU9nFaoChh9RUS5ZdQMrKfVEN9tw==}
@@ -6586,6 +6608,12 @@ snapshots:
       js-tokens: 4.0.0
       picocolors: 1.1.1
 
+  '@babel/code-frame@7.29.20':
+    dependencies:
+      '@babel/helper-validator-identifier': 7.29.20
+      js-tokens: 4.0.0
+      picocolors: 1.1.1
+
   '@babel/code-frame@7.29.7':
     dependencies:
       '@babel/helper-validator-identifier': 7.29.7
@@ -6666,6 +6694,8 @@ snapshots:
 
   '@babel/helper-validator-identifier@7.28.5': {}
 
+  '@babel/helper-validator-identifier@7.29.20': {}
+
   '@babel/helper-validator-identifier@7.29.7': {}
 
   '@babel/helper-validator-option@7.29.7': {}
@@ -6706,6 +6736,8 @@ snapshots:
   '@babel/runtime@7.28.6': {}
 
   '@babel/runtime@7.29.16': {}
+
+  '@babel/runtime@7.29.20': {}
 
   '@babel/template@7.28.6':
     dependencies:
@@ -7359,10 +7391,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@hookform/resolvers@4.1.3(react-hook-form@7.79.0(react@19.3.1))':
+  '@hookform/resolvers@4.1.3(react-hook-form@7.94.0(@types/react@19.2.8)(react@19.3.1))':
     dependencies:
       '@standard-schema/utils': 0.3.0
-      react-hook-form: 7.79.0(react@19.3.1)
+      react-hook-form: 7.94.0(@types/react@19.2.8)(react@19.3.1)
 
   '@hot-wallet/sdk@1.0.11(bufferutil@4.1.0)(near-api-js@5.1.1)(typescript@5.9.3)(utf-8-validate@5.0.10)':
     dependencies:
@@ -7552,7 +7584,7 @@ snapshots:
     dependencies:
       '@ethereumjs/tx': 4.2.0
       '@metamask/superstruct': 3.4.1
-      '@noble/hashes': 1.8.0
+      '@noble/hashes': 1.8.2
       '@scure/base': 1.2.6
       '@types/debug': 4.1.13
       debug: 4.4.3
@@ -7566,7 +7598,7 @@ snapshots:
     dependencies:
       '@ethereumjs/tx': 4.2.0
       '@metamask/superstruct': 3.4.1
-      '@noble/hashes': 1.8.0
+      '@noble/hashes': 1.8.2
       '@scure/base': 1.2.6
       '@types/debug': 4.1.13
       debug: 4.4.3
@@ -7738,9 +7770,11 @@ snapshots:
 
   '@noble/hashes@1.8.0': {}
 
+  '@noble/hashes@1.8.2': {}
+
   '@noble/hashes@2.5.0': {}
 
-  '@openzeppelin/adapter-evm@6.1.1(ac845a6bf0d15e39a88c0fd5a2102010)':
+  '@openzeppelin/adapter-evm@6.1.1(b8daaf7b8ca5de517b2f2660391cdcc5)':
     dependencies:
       '@openzeppelin/relayer-sdk': 1.9.0
       '@openzeppelin/ui-components': link:packages/components
@@ -7756,7 +7790,7 @@ snapshots:
       lucide-react: 0.510.0(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-      react-hook-form: 7.79.0(react@19.3.1)
+      react-hook-form: 7.94.0(@types/react@19.2.8)(react@19.3.1)
       viem: 2.43.5(bufferutil@4.1.0)(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@4.6.7)
       wagmi: 2.19.5(@tanstack/query-core@5.90.16)(@tanstack/react-query@5.90.16(react@19.3.1))(@types/react@19.2.8)(bufferutil@4.1.0)(fastestsmallesttextencoderdecoder@1.0.22)(preact-render-to-string@6.6.5(preact@11.0.0-beta.0))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@5.0.10)(viem@2.43.5(bufferutil@4.1.0)(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@4.6.7))(ws@8.23.1(bufferutil@4.1.0)(utf-8-validate@5.0.10))(zod@4.6.7)
     transitivePeerDependencies:
@@ -7772,7 +7806,7 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@openzeppelin/adapter-stellar@7.1.0(@openzeppelin/ui-components@packages+components)(@openzeppelin/ui-types@packages+types)(@openzeppelin/ui-utils@packages+utils)(bufferutil@4.1.0)(near-api-js@5.1.1)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.79.0(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@5.0.10)':
+  '@openzeppelin/adapter-stellar@7.1.0(@openzeppelin/ui-components@packages+components)(@openzeppelin/ui-types@packages+types)(@openzeppelin/ui-utils@packages+utils)(bufferutil@4.1.0)(near-api-js@5.1.1)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.94.0(@types/react@19.2.8)(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@5.0.10)':
     dependencies:
       '@creit.tech/stellar-wallets-kit': 1.9.5(@stellar/stellar-base@14.1.0)(bufferutil@4.1.0)(near-api-js@5.1.1)(typescript@5.9.3)(utf-8-validate@5.0.10)
       '@openzeppelin/relayer-sdk': 1.9.0
@@ -7788,7 +7822,7 @@ snapshots:
       lucide-react: 0.510.0(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-      react-hook-form: 7.79.0(react@19.3.1)
+      react-hook-form: 7.94.0(@types/react@19.2.8)(react@19.3.1)
     transitivePeerDependencies:
       - bufferutil
       - debug
@@ -7798,12 +7832,12 @@ snapshots:
       - typescript
       - utf-8-validate
 
-  '@openzeppelin/adapters-vite@17.0.0(@openzeppelin/adapter-evm@6.1.1(ac845a6bf0d15e39a88c0fd5a2102010))(@openzeppelin/adapter-stellar@7.1.0(@openzeppelin/ui-components@packages+components)(@openzeppelin/ui-types@packages+types)(@openzeppelin/ui-utils@packages+utils)(bufferutil@4.1.0)(near-api-js@5.1.1)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.79.0(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@5.0.10))(vite@7.3.8(@types/node@22.19.15)(jiti@2.6.1)(lightningcss@1.30.2)(yaml@2.9.1))':
+  '@openzeppelin/adapters-vite@17.0.0(@openzeppelin/adapter-evm@6.1.1(b8daaf7b8ca5de517b2f2660391cdcc5))(@openzeppelin/adapter-stellar@7.1.0(@openzeppelin/ui-components@packages+components)(@openzeppelin/ui-types@packages+types)(@openzeppelin/ui-utils@packages+utils)(bufferutil@4.1.0)(near-api-js@5.1.1)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.94.0(@types/react@19.2.8)(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@5.0.10))(vite@7.3.8(@types/node@22.19.15)(jiti@2.6.1)(lightningcss@1.30.2)(yaml@2.9.1))':
     dependencies:
       vite: 7.3.8(@types/node@22.19.15)(jiti@2.6.1)(lightningcss@1.30.2)(yaml@2.9.1)
     optionalDependencies:
-      '@openzeppelin/adapter-evm': 6.1.1(ac845a6bf0d15e39a88c0fd5a2102010)
-      '@openzeppelin/adapter-stellar': 7.1.0(@openzeppelin/ui-components@packages+components)(@openzeppelin/ui-types@packages+types)(@openzeppelin/ui-utils@packages+utils)(bufferutil@4.1.0)(near-api-js@5.1.1)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.79.0(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@5.0.10)
+      '@openzeppelin/adapter-evm': 6.1.1(b8daaf7b8ca5de517b2f2660391cdcc5)
+      '@openzeppelin/adapter-stellar': 7.1.0(@openzeppelin/ui-components@packages+components)(@openzeppelin/ui-types@packages+types)(@openzeppelin/ui-utils@packages+utils)(bufferutil@4.1.0)(near-api-js@5.1.1)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.94.0(@types/react@19.2.8)(react@19.3.1))(react@19.3.1)(typescript@5.9.3)(utf-8-validate@5.0.10)
 
   '@openzeppelin/relayer-sdk@1.9.0':
     dependencies:
@@ -9119,8 +9153,8 @@ snapshots:
 
   '@testing-library/dom@10.4.1':
     dependencies:
-      '@babel/code-frame': 7.29.7
-      '@babel/runtime': 7.29.16
+      '@babel/code-frame': 7.29.20
+      '@babel/runtime': 7.29.20
       '@types/aria-query': 5.0.4
       aria-query: 5.3.0
       dom-accessibility-api: 0.5.16
@@ -9397,9 +9431,9 @@ snapshots:
       '@typescript-eslint/types': 8.74.0
       eslint-visitor-keys: 5.0.1
 
-  '@uiw/react-textarea-code-editor@3.1.1(@babel/runtime@7.29.16)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@uiw/react-textarea-code-editor@3.1.1(@babel/runtime@7.29.20)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@babel/runtime': 7.29.16
+      '@babel/runtime': 7.29.20
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       rehype: 13.0.2
@@ -11793,7 +11827,7 @@ snapshots:
       '@adraffy/ens-normalize': 1.11.1
       '@noble/ciphers': 1.3.0
       '@noble/curves': 1.9.1
-      '@noble/hashes': 1.8.0
+      '@noble/hashes': 1.8.2
       '@scure/bip32': 1.7.0
       '@scure/bip39': 1.6.0
       abitype: 1.2.3(typescript@5.9.3)(zod@4.6.7)
@@ -11995,9 +12029,11 @@ snapshots:
       react: 19.3.1
       scheduler: 0.28.0
 
-  react-hook-form@7.79.0(react@19.3.1):
+  react-hook-form@7.94.0(@types/react@19.2.8)(react@19.3.1):
     dependencies:
       react: 19.3.1
+    optionalDependencies:
+      '@types/react': 19.2.8
 
   react-is@16.13.1: {}
 
