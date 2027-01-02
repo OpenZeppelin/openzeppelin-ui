@@ -90,6 +90,7 @@ import {
   SelectDemo,
   SidebarLayoutDemo,
   SkeletonDemo,
+  StatDemo,
   StepMarkerDemo,
   SwitchDemo,
   TabsDemo,
@@ -164,6 +165,7 @@ type DemoKey =
   | 'page-header'
   | 'description-list'
   | 'skeleton'
+  | 'stat'
   | 'address-field'
   | 'address-list-field'
   | 'calendar'
@@ -278,6 +280,7 @@ const galleryCategories: GalleryCategory[] = [
       { key: 'page-header', label: 'PageHeader', icon: <PanelTop className="size-4" /> },
       { key: 'description-list', label: 'DescriptionList', icon: <List className="size-4" /> },
       { key: 'skeleton', label: 'Skeleton', icon: <LayoutGrid className="size-4" /> },
+      { key: 'stat', label: 'Stat', icon: <Hash className="size-4" /> },
       {
         key: 'external-link',
         label: 'ExternalLink',
@@ -366,6 +369,7 @@ const demoComponents: Record<
   'page-header': PageHeaderDemo,
   'description-list': DescriptionListDemo,
   skeleton: SkeletonDemo,
+  stat: StatDemo,
   'external-link': ExternalLinkDemo,
   'loading-button': LoadingButtonDemo,
   // Component Gallery - Forms

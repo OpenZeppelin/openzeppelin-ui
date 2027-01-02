@@ -44,6 +44,7 @@ export * from './select';
 export * from './sidebar';
 export * from './skeleton';
 export * from './spinner';
+export * from './stat';
 export * from './step-marker';
 export * from './switch';
 export * from './tabs';

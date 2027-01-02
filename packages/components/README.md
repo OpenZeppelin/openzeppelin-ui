@@ -189,6 +189,7 @@ Context providers for automatic address label resolution and autocomplete sugges
 
 - `OverflowMenu` — Compact "..." dropdown for secondary actions with support for icons, destructive styling, and disabled state
 - `NetworkSelector` — Searchable network dropdown with optional multi-select mode (`multiple={true}`)
+- `Stat` — A single figure with a label and an optional note beside or under the value; with no value it shows a dash and a short reason (default "Not measured yet")
 - `AddressDisplay` — Enhanced with optional `label`, `onLabelEdit`, and `disableLabel` props for context-driven alias display
 
 ### Styling Utilities
