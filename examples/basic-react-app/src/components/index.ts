@@ -19,6 +19,7 @@ export { TooltipDemo } from './TooltipDemo';
 export { DescriptionListDemo } from './DescriptionListDemo';
 export { PageHeaderDemo } from './PageHeaderDemo';
 export { SkeletonDemo } from './SkeletonDemo';
+export { StatDemo } from './StatDemo';
 export { PopoverDemo } from './PopoverDemo';
 export { ToastDemo } from './ToastDemo';
 
